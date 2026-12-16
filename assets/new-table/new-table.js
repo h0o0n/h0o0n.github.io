@@ -9,6 +9,14 @@
   let manualEntry = false;
   const more = byId("nt-more"), regions = byId("nt-regions"), visitCount = byId("nt-visit-count");
   const tabs = [...root.querySelectorAll("[data-view]")];
+  const categories = window.newTableCategories;
+  const categoryGroup = byId("nt-category-options");
+  let category = "";
+  const categoryFilter = categories?.filter(categoryGroup, value => {
+    category = value;
+    limit = batch;
+    render();
+  });
   const batch = 50, day = 86400000, datePattern = /^\d{4}-\d{2}-\d{2}$/;
   const initialView = new URLSearchParams(window.location.search).get("view");
   const launch = new URLSearchParams(window.location.search).has("launch");
@@ -169,6 +177,7 @@
     const national = byId("nt-national"), onNational = Boolean(national && view === "nationwide");
     if(national) national.hidden = !onNational;
     search.closest("label").hidden = onNational;
+    if (categoryGroup) categoryGroup.hidden = onNational || onReviews;
     if(onNational){
       window.newTableNational?.open();
       byId("nt-discovery-header").hidden = true;
@@ -209,8 +218,11 @@
       }
     }
     status.hidden = false;
-    const filtered = places.filter(place =>
+    const candidates = places.filter(place =>
       (!region || place.region === region) && (!query || place.searchKey.includes(query)));
+    if (!onReviews && categoryFilter) category = categoryFilter.update(candidates.map(place => place.category), category);
+    const filtered = (!onReviews && category && categories) ?
+      candidates.filter(place => categories.label(place.category) === category) : candidates;
     const reviewIndex = new Map(reviews.map(review => [identity(review),review]));
     const body = document.createDocumentFragment();
     for (const place of filtered.slice(0,limit)) {
@@ -221,6 +233,7 @@
       const details = add(card,"div","","nt-info");
       const title = add(details,"div","","nt-name-line");
       add(title,"strong",place.name,"nt-name");
+      if (!onReviews) categories?.badge(title,place.category);
       if (review) add(title,"span","직접 방문","nt-stamp");
       if (place.address) add(details,"p",place.address,"nt-address");
       if (place.openDate) add(details,"p","확인된 오픈일 " + place.openDate,"nt-date");

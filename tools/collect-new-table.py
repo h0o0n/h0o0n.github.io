@@ -6,6 +6,7 @@ import json
 import os
 import re
 import time
+import unicodedata
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -111,6 +112,20 @@ def unpack(payload):
     return count, items
 
 
+CATEGORY_VERSION = 1
+
+
+def permit_category(value):
+    if not isinstance(value, str):
+        return ""
+    text = " ".join(unicodedata.normalize("NFC", value).split())
+    if (not re.fullmatch(r"[A-Za-z0-9가-힣 (),./&·-]{1,28}", text)
+        or not re.search(r"[A-Za-z가-힣]", text)
+        or text in {"NULL", "None", "일반음식점"}):
+        return ""
+    return text
+
+
 def normalize(item, start, today):
     def val(field):
         return str(item.get(field) or "").strip()
@@ -125,7 +140,11 @@ def normalize(item, start, today):
     except ValueError:
         return None
     if (start is None or start <= issued) and issued <= today:
-        return dict(name=name, address=address, kind="restaurant", permitDate=issued.isoformat())
+        result = dict(name=name, address=address, kind="restaurant", permitDate=issued.isoformat())
+        category = permit_category(item.get("BZSTAT_SE_NM")) or permit_category(item.get("SNTTN_BZSTAT_NM"))
+        if category:
+            result["category"] = category
+        return result
     return None
 
 
@@ -176,7 +195,8 @@ def collect(today, key, full=False):
             place = normalize(row, start, today)
             if place:
                 ident = (place["name"], place["address"], place["permitDate"])
-                places[ident] = place
+                if ident not in places or place.get("category"):
+                    places[ident] = place
 
     accept(1, expected_total, first_rows)
     width = ARCHIVE_WORKERS if full else 1
@@ -191,7 +211,7 @@ def collect(today, key, full=False):
     if expected_total > 0 and not places:
         raise SourceError("no valid Bundang listings in nonempty response")
     ordered = sorted(places.values(), key=lambda p: (p["permitDate"], p["name"]), reverse=True)
-    return dict(updatedAt=today.isoformat(), scope="all" if full else "recent", places=ordered)
+    return dict(updatedAt=today.isoformat(), scope="all" if full else "recent", categoryVersion=CATEGORY_VERSION, places=ordered)
 
 
 def write(path, data):
@@ -220,13 +240,19 @@ def read_snapshot(url, today, full=False):
             raise ValueError("invalid saved listing")
         permit = dt.date.fromisoformat(place.get("permitDate") or "")
         if permit <= today:
-            places.append(dict(name=name, address=address, kind="restaurant", permitDate=permit.isoformat()))
-    return dict(updatedAt=updated.isoformat(), scope="all" if full else "recent", places=places)
+            item = dict(name=name, address=address, kind="restaurant", permitDate=permit.isoformat())
+            category = permit_category(place.get("category"))
+            if category:
+                item["category"] = category
+            places.append(item)
+    return dict(updatedAt=updated.isoformat(), scope="all" if full else "recent",
+                categoryVersion=CATEGORY_VERSION if data.get("categoryVersion") == CATEGORY_VERSION else 0,
+                places=places)
 
 
 def as_recent(snapshot, today):
     start = today - dt.timedelta(days=29)
-    return dict(updatedAt=snapshot["updatedAt"], scope="recent",
+    return dict(updatedAt=snapshot["updatedAt"], scope="recent", categoryVersion=snapshot.get("categoryVersion",0),
                 places=[p for p in snapshot["places"] if start <= dt.date.fromisoformat(p["permitDate"]) <= today])
 
 
@@ -239,7 +265,7 @@ def main():
     except errors:
         archive = None
     fresh_archive = None
-    if archive and archive["updatedAt"] == today.isoformat():
+    if archive and archive["updatedAt"] == today.isoformat() and archive.get("categoryVersion") == CATEGORY_VERSION:
         fresh_archive = archive
         print("New Table archive: reusing today's complete-period snapshot.")
     elif key:
