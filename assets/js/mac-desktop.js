@@ -422,10 +422,10 @@
     }
     open('browser', link);
   }));
-  function checkHash(focus = false) {
+  function checkHash({ focus = false, allowRestaurant = false } = {}) {
     const key = { '#calculator':'calculator', '#finder':'finder', '#new-table':'restaurant' }[location.hash];
-    if (key) open(key, null, { focus });
+    if (key && (key !== 'restaurant' || allowRestaurant)) open(key, null, { focus });
   }
-  window.addEventListener('hashchange', () => checkHash(true));
+  window.addEventListener('hashchange', () => checkHash({ focus:true, allowRestaurant:true }));
   checkHash();
 })();

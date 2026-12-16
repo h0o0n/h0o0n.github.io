@@ -254,6 +254,17 @@
     }
     terrainDetail(mode);
     fill(bg,"#a6845a",0,218,384,6); fill(bg,"#bf9d6a",0,218,384,2);
+    const lights=[
+      [39,128,38,28,.93,false],[343,127,39,28,.83,false],
+      [181,136,67,42,.34,false],[316,179,66,43,.37,true],
+      [98,35,70,35,.34,true],[285,20,90,35,.32,true]
+    ];
+    for(const s of shops) {
+      const x=s.x*T+8;
+      lights.push([x-15,76,26,29,.94,false],[x+15,75,27,31,.83,false],
+        [s.entryX*T+8,100,34,37,.78,false],[x,70,45,38,.63,true]);
+    }
+    window.newTableDusk?.tone(bg,lights);
   }
   function paint() {
     ctx.drawImage(back,0,0);
@@ -262,11 +273,11 @@
     if(districtStyle()!=="city") {
     for(const [wx,wy,v] of [[280,170,1],[315,184,2],[339,173,3],[299,194,5]]) {
       const shimmer=(breeze+v*3)%8;
-      if(shimmer<6)fill(ctx,"#bce1caa0",wx+shimmer,wy,4+shimmer,1);
+      if(shimmer<6)fill(ctx,"#8bb2bca6",wx+shimmer,wy,4+shimmer,1);
     }
     fill(ctx,"#4a8680",duck-6,178+bob,15,2);
-    fill(ctx,"#e2d7a6",duck-4,175+bob,9,4);
-    fill(ctx,"#fff0be",duck+1,172+bob,5,5);
+    fill(ctx,"#a0ad9a",duck-4,175+bob,9,4);
+    fill(ctx,"#c4cfb3",duck+1,172+bob,5,5);
     fill(ctx,"#ae744c",duck+6,175+bob,2,1);
     fill(ctx,"#4f4a47",duck+4,173+bob,1,1);
     }
@@ -274,7 +285,7 @@
       const t=(breeze+i*13)%24, a=fx+Math.round(Math.sin(t/4)*9);
       const b=fy+Math.round(Math.cos(t/4)*4);
       fill(ctx,i%2?"#f3d398":"#e9aa93",a,b,2,1);
-      if(t%2)fill(ctx,"#fff0bd",a+2,b-1,1,2);
+      if(t%2)fill(ctx,"#e8c683a6",a+2,b-1,1,2);
     }
     const r=(c,a,b,w,h)=>fill(ctx,c,X+a,Y+b,w,h), hop=walking && f ? -1:0;
     r("#637d5a70",-7,0,15,3);r("#78906480",-5,-2,11,5);
