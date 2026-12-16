@@ -1,5 +1,6 @@
 """Generate only public, Bundang permit fields in the already-built Pages site."""
 import datetime as dt
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import os
@@ -20,7 +21,8 @@ REGION = re.compile(r"성남시\s+분당구(?:\s|$)")
 SOURCE = "general_restaurants"
 PAGE_SIZE = 100
 MAX_ARCHIVE_PAGES = 300
-MAX_ARCHIVE_SECONDS = 240
+MAX_ARCHIVE_SECONDS = 390
+ARCHIVE_WORKERS = 4
 SNAPSHOT_LIMIT = 20_000_000
 
 
@@ -153,15 +155,16 @@ def collect(today, key, full=False):
     limit = MAX_ARCHIVE_PAGES if full else 20
     deadline = time.monotonic() + (MAX_ARCHIVE_SECONDS if full else 55)
     places, page_signatures = {}, set()
-    expected_total = None
-    for page in range(1, limit + 1):
-        if time.monotonic() > deadline:
-            raise SourceError("refresh time limit reached")
-        total, rows = fetch_page({**query, "pageNo": page})
-        if expected_total is None:
-            expected_total = total
-        if total != expected_total or total > limit * PAGE_SIZE:
-            raise SourceError("pagination total changed or exceeded safety limit")
+    expected_total, first_rows = fetch_page({**query, "pageNo": 1})
+    count_pages = max(1, (expected_total + PAGE_SIZE - 1) // PAGE_SIZE)
+    if count_pages > limit:
+        raise SourceError("pagination total exceeded safety limit")
+    if full:
+        print(f"New Table archive: {count_pages} pages to collect.", flush=True)
+
+    def accept(page, total, rows):
+        if total != expected_total:
+            raise SourceError("pagination total changed")
         if len(rows) != min(PAGE_SIZE, max(0, total - (page - 1) * PAGE_SIZE)):
             raise SourceError("incomplete results page")
         if rows:
@@ -174,11 +177,18 @@ def collect(today, key, full=False):
             if place:
                 ident = (place["name"], place["address"], place["permitDate"])
                 places[ident] = place
-        if total <= page * PAGE_SIZE:
-            break
-    else:
-        raise SourceError("pagination safety limit exceeded")
-    if total > 0 and not places:
+
+    accept(1, expected_total, first_rows)
+    width = ARCHIVE_WORKERS if full else 1
+    with ThreadPoolExecutor(max_workers=width) as pool:
+        for offset in range(2, count_pages + 1, width):
+            if time.monotonic() > deadline:
+                raise SourceError("refresh time limit reached")
+            pages = range(offset, min(offset + width, count_pages + 1))
+            jobs = [(page, pool.submit(fetch_page, {**query, "pageNo": page})) for page in pages]
+            for page, job in jobs:
+                accept(page, *job.result())
+    if expected_total > 0 and not places:
         raise SourceError("no valid Bundang listings in nonempty response")
     ordered = sorted(places.values(), key=lambda p: (p["permitDate"], p["name"]), reverse=True)
     return dict(updatedAt=today.isoformat(), scope="all" if full else "recent", places=ordered)
