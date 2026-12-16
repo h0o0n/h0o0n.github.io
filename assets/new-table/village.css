@@ -71,3 +71,14 @@
 #new-table .nt-pocket-toggle[aria-expanded=true]{background:#52674a;border-color:#3d5338;color:#fff1cc}
 .nt-game-launch #new-table .nt-pocket{display:flex;flex-basis:100%;align-items:center;flex-wrap:wrap;gap:7px;border-top:1px solid #cbb487;padding-top:7px}
 .nt-game-launch #new-table .nt-pocket .nt-search{flex:1 1 210px}
+
+/* Keep the storefront nameplates small enough to show the art, but retain their generous tap targets. */
+#new-table .nt-village-shop{
+  padding:4px 6px;
+  border-color:#856454;
+  border-radius:2px;
+  background:#f5dfad;
+  box-shadow:0 2px #643d4a6d,inset 0 1px #ffedc4;
+}
+#new-table .nt-village-shop::after{inset:-9px -5px -11px}
+#new-table .nt-village-shop.is-near{background:#fff4cf;border-color:#693d4f}
