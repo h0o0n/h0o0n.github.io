@@ -29,11 +29,33 @@ layout: blog
       <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="4.8" stroke="currentColor" stroke-width="1.6"/><path d="m12 12 4.4 4.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
       <span class="nt-label">가게 이름 또는 주소</span><input id="nt-search" type="search" placeholder="가게 이름 또는 주소 검색" autocomplete="off">
     </label>
+    <button type="button" class="nt-manage" id="nt-review-mode" aria-pressed="false" hidden>후기 관리</button>
     <p id="nt-status" role="status" aria-live="polite"></p>
   </div>
   <ul id="nt-list"></ul>
   <button type="button" id="nt-more" class="nt-more" hidden>더 보기</button>
   <p class="nt-footnote">분당 일반음식점 · 인허가일 기준 (실제 오픈일 아님) · <a href="https://www.data.go.kr/data/15154916/openapi.do">출처</a></p>
+  <dialog class="nt-editor" id="nt-review-editor" aria-labelledby="nt-review-heading">
+    <form id="nt-review-form">
+      <div class="nt-editor-bar">
+        <div><h2 id="nt-review-heading">방문 후기 등록</h2><p id="nt-review-place"></p></div>
+        <button type="button" id="nt-review-close" aria-label="후기 등록 닫기">×</button>
+      </div>
+      <div class="nt-editor-fields">
+        <label>방문일<input name="visitedOn" type="date" min="1990-01-01" required></label>
+        <label>네이버 블로그 글 링크<input name="url" type="url" inputmode="url" maxlength="420" placeholder="https://blog.naver.com/…" required></label>
+        <label>한줄평 <small>선택</small><input name="note" maxlength="90"></label>
+        <label>페이지에 보여줄 내 후기 <small>선택</small><textarea name="body" rows="3" maxlength="380"></textarea></label>
+        <label>내 사진의 공개 주소 <small>선택 · 블로그 사이트 또는 GitHub 첨부 이미지 주소</small><input name="photo" type="url" inputmode="url" maxlength="320"></label>
+        <p class="nt-editor-note">다음 화면에서 <b>h0o0n</b> 계정으로 제출해야 공개돼요. 공개할 내용만 적어 주세요.</p>
+        <p class="nt-editor-message" id="nt-review-message" role="status"></p>
+        <div class="nt-editor-footer">
+          <a id="nt-review-continue" target="_blank" rel="noopener noreferrer" hidden>GitHub 제출 화면 다시 열기</a>
+          <button type="submit">GitHub에서 공개 확인 ↗</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
   <noscript>목록을 보려면 JavaScript를 켜 주세요.</noscript>
 </section>
 <link rel="stylesheet" href="{{ '/assets/new-table/new-table.css' | relative_url }}">

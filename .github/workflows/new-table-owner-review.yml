@@ -1,0 +1,55 @@
+name: Publish owner review
+
+on:
+  issues:
+    types: [opened]
+
+permissions: {}
+
+jobs:
+  import-review:
+    if: >-
+      github.repository == 'h0o0n/h0o0n.github.io' &&
+      github.event.sender.id == 87797678 &&
+      github.event.issue.user.id == 87797678 &&
+      github.event.issue.author_association == 'OWNER' &&
+      startsWith(github.event.issue.title, '[신상맛집 후기 등록]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Validate and save review
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git switch -C main FETCH_HEAD
+            python3 tools/import-new-table-review.py
+            if git diff --quiet -- assets/new-table/reviews.json; then
+              exit 0
+            fi
+            git add -- assets/new-table/reviews.json
+            git commit -m "content: publish New Table owner review"
+            if git push origin HEAD:refs/heads/main; then
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
+      - name: Request Pages rebuild
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run jekyll.yml --repo h0o0n/h0o0n.github.io --ref main
+      - name: Close processed review request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVIEW_ISSUE: ${{ github.event.issue.number }}
+        run: gh issue close "$REVIEW_ISSUE" --repo h0o0n/h0o0n.github.io
