@@ -10,7 +10,9 @@
   const more = byId("nt-more"), regions = byId("nt-regions"), visitCount = byId("nt-visit-count");
   const tabs = [...root.querySelectorAll("[data-view]")];
   const batch = 50, day = 86400000, datePattern = /^\d{4}-\d{2}-\d{2}$/;
-  let limit = batch, view = "discover", region = "", regionSignature = "";
+  const initialView = new URLSearchParams(window.location.search).get("view");
+  let limit = batch, view = initialView === "reviews" ? "reviews" : "discover", region = "", regionSignature = "";
+  for (const tab of tabs) tab.setAttribute("aria-pressed", String(tab.dataset.view === view));
   let recent = null, archive = null, archivePromise = null;
   let reviews = [], reviewState = "loading";
   let failedRecent = false, failedArchive = false;
