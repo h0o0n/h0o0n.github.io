@@ -1,0 +1,52 @@
+#new-table .nt-room-dialog{
+  --ink:#412f37;--muted:#69504c;--gold:#775235;
+  width:min(670px,calc(100% - 20px));max-height:calc(100dvh - 20px);
+  background:#4c363e;color:#412f37;padding:0;border:3px solid #8c604f;border-radius:3px;
+  box-shadow:0 0 0 3px #3d2c3b,0 12px 34px #1c142788;scrollbar-color:#a47e63 #59424b;
+  overscroll-behavior:contain}
+#new-table .nt-room-dialog::backdrop{background:#231b2dca}
+#new-table .nt-room-dialog #nt-town-review{background:#513941}
+#new-table .nt-room-dialog .nt-town-cover{display:block;min-height:0;border:0;background:#4b3745;aspect-ratio:320/172}
+#new-table .nt-room-scene{display:block;width:100%;height:100%;image-rendering:pixelated;object-fit:contain;animation:nt-room-enter .24s steps(5,end) both}
+#new-table .nt-room-label{position:absolute;left:9px;top:9px;background:#523a45ed;border:1px solid #c39a76;color:#ffebc5;padding:4px 7px;line-height:1.2;z-index:1;font:700 clamp(.55rem,2.7vw,.75rem)/1.3 ui-monospace,monospace}
+#new-table .nt-room-dialog .nt-town-close{top:7px;right:7px;border:1px solid #cb9e7d;background:#593e4a;color:#fff0c9;
+  box-shadow:2px 2px #3e293b;width:42px;height:42px;line-height:1;cursor:pointer}
+#new-table .nt-room-dialog .nt-town-talk{position:relative;margin:0 8px 8px;padding:12px 15px 15px;border:2px solid #cfa476;
+  outline:2px solid #48333d;background:linear-gradient(180deg,#fcf0ce,#f4dfb2);box-shadow:inset 0 0 0 2px #fff4d7;
+  animation:nt-room-words .34s .08s both}
+#new-table .nt-room-intro{display:flex;align-items:center;gap:10px;margin:0 0 6px}
+#new-table .nt-room-portrait{image-rendering:pixelated;width:45px;height:45px;border:2px solid #98694e;flex:none}
+#new-table .nt-room-dialog .nt-town-kicker{color:#865647;font-weight:850;margin:0 0 3px}
+#new-table .nt-room-dialog .nt-town-talk h2{color:#44313f;margin:0;font-size:clamp(1.18rem,4.4vw,1.95rem);overflow-wrap:anywhere}
+#new-table .nt-room-dialog .nt-town-line{margin:7px 0;background:#e8c99bc4;color:#69452f;border-left:3px solid #ae7556}
+#new-table .nt-room-dialog .nt-town-story{line-height:1.55;font-size:clamp(.81rem,2.5vw,.93rem);color:#4f3c40;margin:6px 0}
+#new-table .nt-room-dialog .nt-town-address{margin:3px 0 7px;color:#695448}
+#new-table .nt-room-album{margin:8px 0}
+#new-table .nt-room-album summary{cursor:pointer;color:#79523d;font-weight:750;width:max-content}
+#new-table .nt-room-photo{display:block;max-width:100%;max-height:42dvh;object-fit:contain;margin:7px 0 0}
+#new-table .nt-room-dialog .nt-town-link{background:#657658;border:1px solid #4c5c41;color:#fff1c8}
+#new-table .nt-room-dialog .nt-town-edit{background:#f8e8c1;border:1px solid #ab8c6a;color:#654b43}
+#new-table .nt-room-dialog :is(.nt-town-link,.nt-town-edit,.nt-town-close):focus-visible{outline:2px solid #a7674f;outline-offset:2px}
+#new-table .nt-village-shop{background:#f1d398;color:#543923;border:1px solid #806142;box-shadow:1px 2px #6546358a}
+#new-table .nt-village-shop span{display:block;overflow-wrap:anywhere}
+#new-table .nt-village-shop:is(:hover,:focus-visible,.is-near){background:#fff0c6}
+.nt-game-launch #new-table #nt-town{background:#efe1b9}
+.nt-game-launch .nt-village-screen{box-shadow:0 2px #ae9562,0 5px 0 -2px #967e54;border-color:#755f44}
+@keyframes nt-room-enter{from{filter:brightness(.22)}to{filter:brightness(1)}}
+@keyframes nt-room-words{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:420px){#new-table .nt-room-dialog .nt-town-talk{margin:0 6px 6px;padding:10px 11px 12px}}
+@media(max-height:550px) and (orientation:landscape){#new-table .nt-room-dialog .nt-room-scene{max-height:50dvh}#new-table .nt-room-dialog .nt-town-cover{aspect-ratio:auto}}
+@media(prefers-reduced-motion:reduce){#new-table .nt-room-scene,#new-table .nt-room-dialog .nt-town-talk{animation:none}}
+
+/* In the desktop program, enter the room as a scene, not a floating web card. */
+.nt-game-launch #new-table .nt-room-dialog{
+  inset:0;margin:0;width:100%;max-width:none;height:100dvh;max-height:none;
+  border:0;border-radius:0;box-shadow:none;background:#4b3745;padding:0
+}
+.nt-game-launch #new-table .nt-room-dialog #nt-town-review{
+  width:min(100%,710px,calc((100dvh - 110px) * 2.06));min-height:100%;margin:auto;
+  display:flex;flex-direction:column;justify-content:center;background:#4b3745
+}
+.nt-game-launch #new-table .nt-room-dialog .nt-town-cover{flex:none}
+.nt-game-launch #new-table .nt-room-dialog .nt-town-talk{margin:0 7px 10px}
+@media(max-width:480px){.nt-game-launch #new-table .nt-room-dialog #nt-town-review{width:100%}}
