@@ -26,6 +26,7 @@ BACKUP = "https://www.localdata.go.kr/datafile/each/07_24_04_P_CSV.zip"
 OUTPUT = Path("_site/assets/new-table/nationwide")
 CACHE = Path(".new-table-nationwide-cache")
 DATE = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date()
+INDEX_VERSION = 2
 NATIONAL_LIMIT = 180_000_000
 PROVINCES = dict(zip(
     "서울 부산 대구 인천 광주 대전 울산 세종 경기 강원 충북 충남 전북 전남 경북 경남 제주".split(),
@@ -40,6 +41,8 @@ ALIASES = {
     "status": ("SALS_STTS_CD","영업상태구분코드","영업상태코드","영업상태명"),
     "address": ("ROAD_NM_ADDR","도로명주소","도로명전체주소","사업장도로명주소"),
     "date": ("LCPMT_YMD","인허가일자","인허가일"),
+    "category": ("BZSTAT_SE_NM","업태구분명"),
+    "secondary_category": ("SNTTN_BZSTAT_NM","위생업태명"),
 }
 
 
@@ -60,8 +63,8 @@ def area(address):
 
 def fields(row, cols):
     def val(key):
-        i = cols[key]
-        return row[i].strip() if i < len(row) else ""
+        i = cols.get(key)
+        return row[i].strip() if i is not None and i < len(row) else ""
     if val("status") not in ("1","01","영업","영업/정상","정상"):
         return None
     name, address, raw = val("name"), val("address"), val("date")
@@ -76,7 +79,15 @@ def fields(row, cols):
         return None
     if permit.year < 1900 or permit > DATE:
         return None
-    return place, (name,address,permit.isoformat())
+    category = existing.permit_category(val("category")) or existing.permit_category(val("secondary_category"))
+    return place, (name,address,permit.isoformat(),category)
+
+
+def add_record(groups, place, row):
+    bucket = groups.setdefault(place,{})
+    key = row[:3]
+    if key not in bucket or row[3]:
+        bucket[key] = row
 
 
 def csv_rows(raw, groups):
@@ -90,14 +101,17 @@ def csv_rows(raw, groups):
     reader = csv.reader(text)
     head = [x.strip().lstrip("\ufeff") for x in next(reader)]
     try:
-        cols = {key: next(head.index(x) for x in names if x in head) for key,names in ALIASES.items()}
+        cols = {key: next(head.index(x) for x in ALIASES[key] if x in head)
+                for key in ("name", "status", "address", "date")}
     except StopIteration:
         raise ValueError("unexpected permit CSV schema") from None
+    for key in ("category", "secondary_category"):
+        cols[key] = next((head.index(x) for x in ALIASES[key] if x in head), None)
     for row in reader:
         value = fields(row,cols)
         if value:
             place, item = value
-            groups.setdefault(place,set()).add(item)
+            add_record(groups,place,item)
 
 
 def download(url,path):
@@ -162,12 +176,12 @@ def recent_from_api(key):
                 raise ValueError("duplicate page")
             hashes.add(h)
             for item in items:
-                val = fields([str(item.get(v) or "") for v in ("BPLC_NM","SALS_STTS_CD","ROAD_NM_ADDR","LCPMT_YMD")],
-                             dict(name=0,status=1,address=2,date=3))
+                val = fields([str(item.get(v) or "") for v in ("BPLC_NM","SALS_STTS_CD","ROAD_NM_ADDR","LCPMT_YMD","BZSTAT_SE_NM","SNTTN_BZSTAT_NM")],
+                             dict(name=0,status=1,address=2,date=3,category=4,secondary_category=5))
                 if val:
                     loc,row = val
                     if start.isoformat() <= row[2] <= DATE.isoformat():
-                        grouped.setdefault(loc,set()).add(row)
+                        add_record(grouped,loc,row)
         add(1,total,first)
         deadline = time.monotonic()+220
         with ThreadPoolExecutor(max_workers=4) as pool:
@@ -189,8 +203,8 @@ def save(dir_,groups,window):
     count=0
     iso=DATE.isoformat()
     for (abbr,label), rows in sorted(groups.items()):
-        key = hashlib.sha256((abbr+" "+label+" "+iso).encode()).hexdigest()[:18]
-        data = sorted(rows,key=lambda r:(r[2],r[0],r[1]),reverse=True)
+        key = hashlib.sha256((abbr+" "+label+" "+iso+" "+str(INDEX_VERSION)+" "+str(window)).encode()).hexdigest()[:18]
+        data = sorted(rows.values(),key=lambda r:(r[2],r[0],r[1]),reverse=True)
         payload=json.dumps(data,ensure_ascii=False,separators=(",",":"))
         size+=len(payload.encode())
         count+=len(data)
@@ -199,7 +213,7 @@ def save(dir_,groups,window):
         (dir_/(key+".json")).write_text(payload,encoding="utf-8")
         by_province.setdefault(abbr,[]).append(dict(label=label,id=key,count=len(data)))
     provinces = [dict(key=key,label=PROVINCES[key],districts=by_province.get(key,[])) for key in PROVINCES]
-    meta = dict(version=1,updatedAt=iso,window=window,total=count,provinces=provinces)
+    meta = dict(version=INDEX_VERSION,updatedAt=iso,window=window,total=count,provinces=provinces)
     (dir_/"index.json").write_text(json.dumps(meta,ensure_ascii=False,separators=(",",":"))+"\n",encoding="utf-8")
     return meta
 
@@ -207,7 +221,7 @@ def save(dir_,groups,window):
 def index(path):
     try:
         value = json.loads((path/"index.json").read_text(encoding="utf-8"))
-        if value.get("version") != 1 or not value.get("total"):
+        if value.get("version") not in (1, INDEX_VERSION) or not value.get("total"):
             return None
         return value
     except (OSError,ValueError):
@@ -216,7 +230,7 @@ def index(path):
 
 def main():
     current=index(CACHE)
-    if current and current["updatedAt"]==DATE.isoformat():
+    if current and current["updatedAt"]==DATE.isoformat() and current["version"]==INDEX_VERSION:
         shutil.copytree(CACHE,OUTPUT,dirs_exist_ok=True)
         print("National permits: reused today's index.")
         return

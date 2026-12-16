@@ -6,7 +6,7 @@ permalink: /new-table/
 layout: blog
 ---
 
-<section id="new-table" data-source="{{ '/assets/new-table/places.json' | relative_url }}" data-archive="{{ '/assets/new-table/all-places.json' | relative_url }}" data-reviews="{{ '/assets/new-table/reviews.json' | relative_url }}">
+<section id="new-table" data-source="{{ '/assets/new-table/places.json' | relative_url }}?v=categories-1" data-archive="{{ '/assets/new-table/all-places.json' | relative_url }}?v=categories-1" data-reviews="{{ '/assets/new-table/reviews.json' | relative_url }}">
   <div id="nt-boot" class="nt-boot" hidden role="status">
     <div class="nt-boot-mark" aria-hidden="true"><i></i><i></i><i></i></div>
     <p>H0O0N / FOOD TRAIL</p>
@@ -85,7 +85,7 @@ layout: blog
   <dialog id="nt-town-dialog" class="nt-town-dialog" aria-labelledby="nt-town-review-title">
     <div id="nt-town-review"></div>
   </dialog>
-  <section id="nt-national" class="nt-national" data-index="{{ '/assets/new-table/nationwide/index.json' | relative_url }}" aria-labelledby="nt-national-title" hidden>
+  <section id="nt-national" class="nt-national" data-index="{{ '/assets/new-table/nationwide/index.json' | relative_url }}?v=categories-1" aria-labelledby="nt-national-title" hidden>
     <h2 id="nt-national-title">전국 일반음식점 검색</h2>
     <form id="nt-national-form">
       <label>시·도<select name="province" required disabled><option value="">시·도 선택</option></select></label>
@@ -96,9 +96,11 @@ layout: blog
     </form>
     <p class="nt-national-hint">매일 갱신하는 공공데이터예요. 인허가일은 실제 오픈일과 다를 수 있어요. <a href="https://www.data.go.kr/data/15096283/standard.do">출처</a></p>
     <p id="nt-national-status" role="status" aria-live="polite"></p>
+    <div id="nt-national-categories" class="nt-category-options" role="group" aria-label="전국 검색 업태 필터" hidden></div>
     <ul id="nt-national-results" aria-label="전국 검색 결과"></ul>
     <button type="button" id="nt-national-more" hidden>더 보기</button>
   </section>
+  <div id="nt-category-options" class="nt-category-options" role="group" aria-label="맛집 발견 업태 필터" hidden></div>
   <ul id="nt-list"></ul>
   <button type="button" id="nt-more" class="nt-more" hidden>더 보기</button>
   <p class="nt-footnote">분당 일반음식점 · 인허가일 기준 (실제 오픈일 아님) · <a href="https://www.data.go.kr/data/15154916/openapi.do">출처</a></p>
@@ -131,11 +133,13 @@ layout: blog
 </section>
 <link rel="stylesheet" href="{{ '/assets/new-table/new-table.css' | relative_url }}?v=trail-2">
 <link rel="stylesheet" href="{{ '/assets/new-table/visit-town.css' | relative_url }}?v=trail-2">
-<link rel="stylesheet" href="{{ '/assets/new-table/village.css' | relative_url }}?v=trail-2">
-<script defer src="{{ '/assets/new-table/village.js' | relative_url }}?v=trail-2"></script>
-<link rel="stylesheet" href="{{ '/assets/new-table/village-interior.css' | relative_url }}?v=trail-2">
-<script defer src="{{ '/assets/new-table/village-interior.js' | relative_url }}?v=trail-2"></script>
+<link rel="stylesheet" href="{{ '/assets/new-table/village.css' | relative_url }}?v=trail-3">
+<script defer src="{{ '/assets/new-table/village.js' | relative_url }}?v=trail-3"></script>
+<link rel="stylesheet" href="{{ '/assets/new-table/village-interior.css' | relative_url }}?v=trail-3">
+<script defer src="{{ '/assets/new-table/village-interior.js' | relative_url }}?v=trail-3"></script>
 <script defer src="{{ '/assets/new-table/visit-town.js' | relative_url }}?v=trail-2"></script>
 <link rel="stylesheet" href="{{ '/assets/new-table/national-search.css' | relative_url }}?v=static-1">
-<script defer src="{{ '/assets/new-table/national-search.js' | relative_url }}?v=static-1"></script>
-<script defer src="{{ '/assets/new-table/new-table.js' | relative_url }}?v=static-1"></script>
+<link rel="stylesheet" href="{{ '/assets/new-table/restaurant-categories.css' | relative_url }}?v=1">
+<script defer src="{{ '/assets/new-table/restaurant-categories.js' | relative_url }}?v=1"></script>
+<script defer src="{{ '/assets/new-table/national-search.js' | relative_url }}?v=categories-1"></script>
+<script defer src="{{ '/assets/new-table/new-table.js' | relative_url }}?v=categories-1"></script>
