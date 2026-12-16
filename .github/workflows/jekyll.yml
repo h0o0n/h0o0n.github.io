@@ -53,6 +53,19 @@ jobs:
         env:
           NEW_TABLE_DATA_GO_KR_KEY: ${{ secrets.NEW_TABLE_DATA_GO_KR_KEY }}
         run: python3 tools/collect-new-table.py
+      - name: National snapshot date
+        id: national-date
+        run: echo "value=$(TZ=Asia/Seoul date +%F)" >> "$GITHUB_OUTPUT"
+      - name: Restore nationwide restaurant index
+        uses: actions/cache@v4
+        with:
+          path: .new-table-nationwide-cache
+          key: nt-nation-v1-${{ steps.national-date.outputs.value }}
+          restore-keys: nt-nation-v1-
+      - name: Refresh nationwide restaurant index
+        env:
+          NEW_TABLE_DATA_GO_KR_KEY: ${{ secrets.NEW_TABLE_DATA_GO_KR_KEY }}
+        run: python3 tools/collect-national-restaurants.py
       - name: Upload artifact
         # Automatically uploads an artifact from the './_site' directory by default
         uses: actions/upload-pages-artifact@v4
