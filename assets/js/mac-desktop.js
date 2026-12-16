@@ -16,7 +16,12 @@
     appearance?.setAttribute('aria-pressed', String(night));
     if (appearance) appearance.title = night ? '낮 모드로 전환' : '밤 모드로 전환';
   }
-  appearance?.addEventListener('click', () => window.DesktopAppearance?.toggle());
+  appearance?.addEventListener('click', () => {
+    window.DesktopAppearance?.toggle();
+    const trigger = appearance.closest('.mac-menu')?.querySelector('summary');
+    closeMenus();
+    trigger?.focus({preventScroll:true});
+  });
   window.addEventListener('desktop-appearance', paintAppearance);
   paintAppearance();
   let selected = null, active = null, z = 20;
