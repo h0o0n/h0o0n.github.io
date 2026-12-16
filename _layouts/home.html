@@ -10,9 +10,8 @@
   {% include favicons.html %}
   <script src="{{ '/assets/js/mac-theme-mode.js' | relative_url }}"></script>
   <link rel="stylesheet" href="{{ '/assets/css/mac-theme.css' | relative_url }}">
-  <link rel="stylesheet" href="{{ '/assets/css/mac-desktop.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/mac-desktop.css' | relative_url }}?v=compact-dock-1">
   <link rel="stylesheet" href="{{ '/assets/css/mac-scenes.css' | relative_url }}">
-  <link rel="stylesheet" href="{{ '/assets/css/mac-mission.css' | relative_url }}">
 </head>
 <body class="mac-page">
   <a class="mac-skip" href="#mac-dock">Dock으로 이동</a>
@@ -21,13 +20,13 @@
       <nav aria-label="상단 메뉴 막대">
         <details id="mac-system-menu" class="mac-menu">
           <summary class="mac-brand" aria-label="시스템 메뉴">⌘</summary>
-          <div class="mac-popover"><button type="button" data-open="about">이 바탕화면에 관하여</button><button type="button" data-desktop>바탕화면 보기</button><button type="button" class="mac-small-reset" data-reset-icons>아이콘 위치 초기화</button></div>
+          <div class="mac-popover"><button type="button" data-open="about">이 바탕화면에 관하여</button><button type="button" data-desktop>바탕화면 보기</button><button type="button" data-restore>열려 있는 창 복원</button><button type="button" data-appearance-toggle aria-pressed="false">밤 모드</button><button type="button" class="mac-small-reset" data-reset-icons>아이콘 위치 초기화</button></div>
         </details>
         <span id="mac-active-name">Finder</span>
         <details class="mac-menu mac-wide-menu"><summary>파일</summary><div class="mac-popover"><button type="button" data-open="finder">글 보관함 열기</button><button type="button" data-selected-open>선택한 항목 열기</button><button type="button" data-current="close">현재 창 닫기</button></div></details>
         <details class="mac-menu mac-wide-menu"><summary>이동</summary><div class="mac-popover"><button type="button" data-open="restaurant">신상맛집</button><button type="button" data-open="calculator">휴대폰 총비용 계산기</button><button type="button" data-desktop>바탕화면</button></div></details>
         <details class="mac-menu mac-wide-menu"><summary>보기</summary><div class="mac-popover"><button type="button" data-reset-icons>아이콘 위치 초기화</button></div></details>
-        <details class="mac-menu mac-wide-menu"><summary>윈도우</summary><div class="mac-popover"><button type="button" data-mission>Mission Control</button><button type="button" data-current="min">최소화</button><button type="button" data-current="max">확대 / 복원</button><button type="button" data-restore>열려 있는 창 복원</button></div></details>
+        <details class="mac-menu mac-wide-menu"><summary>윈도우</summary><div class="mac-popover"><button type="button" data-current="min">최소화</button><button type="button" data-current="max">확대 / 복원</button><button type="button" data-restore>열려 있는 창 복원</button></div></details>
       </nav>
       <div class="mac-system"><time id="mac-clock"></time></div>
     </header>
@@ -85,29 +84,13 @@
     </section>
 
     <nav class="mac-dock" id="mac-dock" aria-label="Dock" tabindex="-1">
-      <a href="#finder" data-open="finder" data-dock="finder" aria-label="Finder" title="Finder"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="14" fill="#e9f4ff"/><path d="M34 2H16C8 2 2 8 2 16v32c0 8 6 14 14 14h18l-1-16h-9l10-21V2Z" fill="#388df9"/><path d="M35 2v24l-10 21h9l1 15M14 39c8 12 28 14 37 0" stroke="#163f75" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 24v6m33-6v6" stroke="#183454" stroke-width="3.3" stroke-linecap="round"/></svg><i aria-hidden="true"></i></a>
-      <a href="{{ '/calculator/' | relative_url }}" data-open="calculator" data-dock="calculator" aria-label="휴대폰 총비용 계산기" title="휴대폰 총비용 계산기"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="13" fill="#303139"/><rect x="15" y="12" width="34" height="13" rx="4" fill="#e1e5df"/><path d="M19 32h4m7 0h4m-15 8h4m7 0h4m-15 8h4m7 0h4" stroke="#e7e8eb" stroke-width="4" stroke-linecap="round"/><path d="M45 32v16" stroke="#ffad61" stroke-width="7" stroke-linecap="round"/></svg><i aria-hidden="true"></i></a>
+      <a href="#finder" data-open="finder" data-dock="finder" aria-label="글 보관함" title="글 보관함"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="14" fill="#e9f4ff"/><path d="M34 2H16C8 2 2 8 2 16v32c0 8 6 14 14 14h18l-1-16h-9l10-21V2Z" fill="#388df9"/><path d="M35 2v24l-10 21h9l1 15M14 39c8 12 28 14 37 0" stroke="#163f75" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 24v6m33-6v6" stroke="#183454" stroke-width="3.3" stroke-linecap="round"/></svg><i aria-hidden="true"></i></a>
       <a href="{{ '/new-table/' | relative_url }}" data-open="restaurant" data-dock="restaurant" aria-label="신상맛집" title="신상맛집"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="13" fill="#ffb750"/><path d="M47 27c0 12-15 22-15 22S17 39 17 27a15 15 0 0 1 30 0Z" fill="#fff4df"/><circle cx="32" cy="27" r="5" fill="#ee8630"/></svg><i aria-hidden="true"></i></a>
-      <button type="button" data-open="browser" data-dock="browser" aria-label="브라우저" title="브라우저"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="13" fill="#f1f7ff"/><circle cx="32" cy="32" r="19" fill="#4cb7f8"/><path d="m42 22-6 15-14 5 6-15 14-5Z" fill="#f6faff"/><path d="m42 22-6 15-8-10 14-5Z" fill="#fd5f61"/></svg><i aria-hidden="true"></i></button>
-      <button type="button" data-mission aria-label="Mission Control" title="Mission Control" aria-haspopup="dialog" aria-keyshortcuts="Shift+F3"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="13" fill="#253c64"/><path d="M14 19a3 3 0 0 1 3-3h17v15H14V19Z" fill="#e3f2ff"/><path d="M39 16h8a3 3 0 0 1 3 3v29H39V16Z" fill="#93c8f7"/><path d="M14 36h20v12H17a3 3 0 0 1-3-3V36Z" fill="#7eb1e7"/></svg></button>
-      <span class="mac-dock-divider" aria-hidden="true"></span>
-      <button type="button" data-appearance-toggle aria-label="밤 모드" title="밤 모드" aria-pressed="false"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="13" fill="#273d64"/><path d="M43 39a16 16 0 0 1-19-19 15 15 0 1 0 19 19Z" fill="#f9e1ad"/><path d="M45 17v9m-4-4h8" stroke="#e9edff" stroke-width="2" stroke-linecap="round"/></svg></button>
-      <button type="button" data-desktop aria-label="바탕화면 보기" title="바탕화면 보기"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="13" fill="#8aa4ee"/><rect x="14" y="16" width="36" height="27" rx="4" stroke="#fff" stroke-width="3"/><path d="M26 48h12M32 44v4" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></button>
+      <a href="{{ '/calculator/' | relative_url }}" data-open="calculator" data-dock="calculator" aria-label="휴대폰 총비용 계산기" title="휴대폰 총비용 계산기"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="13" fill="#303139"/><rect x="15" y="12" width="34" height="13" rx="4" fill="#e1e5df"/><path d="M19 32h4m7 0h4m-15 8h4m7 0h4m-15 8h4m7 0h4" stroke="#e7e8eb" stroke-width="4" stroke-linecap="round"/><path d="M45 32v16" stroke="#ffad61" stroke-width="7" stroke-linecap="round"/></svg><i aria-hidden="true"></i></a>
     </nav>
 
-    <div class="mission-shade" id="mission-shade" aria-hidden="true" hidden></div>
-    <section class="mission-panel" id="mission-panel" role="dialog" aria-modal="true" aria-labelledby="mission-title" hidden>
-      <header class="mission-header"><div><h2 id="mission-title">Mission Control</h2><p id="mission-summary"></p></div><button type="button" id="mission-close" aria-label="Mission Control 닫기">×</button></header>
-      <div class="mission-grid" id="mission-grid"></div>
-      <div class="mission-empty" id="mission-empty" hidden>
-        <button type="button" data-mission-launch="finder">글 보관함</button>
-        <button type="button" data-mission-launch="restaurant">신상맛집</button>
-        <button type="button" data-mission-launch="calculator">계산기</button>
-      </div>
-    </section>
     <noscript><div class="mac-nojs"><p>창을 사용하려면 JavaScript를 켜 주세요.</p><a href="{{ '/new-table/' | relative_url }}">신상맛집</a> · <a href="{{ '/calculator/' | relative_url }}">계산기</a><ul>{% for post in desktop_posts limit: 8 %}<li><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></li>{% endfor %}</ul></div></noscript>
   </main>
-  <script defer src="{{ '/assets/js/mac-mission.js' | relative_url }}"></script>
-  <script defer src="{{ '/assets/js/mac-desktop.js' | relative_url }}"></script>
+  <script defer src="{{ '/assets/js/mac-desktop.js' | relative_url }}?v=compact-dock-1"></script>
 </body>
 </html>

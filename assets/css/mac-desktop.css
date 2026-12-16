@@ -33,7 +33,7 @@ button{cursor:pointer} a{color:inherit;text-decoration:none} button:focus-visibl
 .mac-dock a:hover,.mac-dock button:hover{transform:translateY(-4px)}
 .mac-dock i{display:none;position:absolute;width:4px;height:4px;border-radius:100%;background:#f3f6ff;bottom:-6px;left:calc(50% - 2px)}
 .mac-dock .is-running i{display:block}
-.mac-dock-divider{height:35px;width:1px;background:#fff7;margin:0 1px}
+
 .mac-window{
  position:absolute;z-index:20;left:var(--win-left,15vw);top:var(--win-top,12vh);
  width:var(--win-width,min(730px,68vw));height:var(--win-height,min(590px,70vh));max-width:calc(100vw - 14px);
@@ -86,7 +86,7 @@ button{cursor:pointer} a{color:inherit;text-decoration:none} button:focus-visibl
  .mac-locations{width:111px;padding:10px 5px}.mac-locations button{padding:8px 4px;font-size:11px}
  .mac-file-head{grid-template-columns:minmax(0,1fr) 58px;font-size:9px}.mac-files li a{grid-template-columns:13px minmax(0,1fr) 55px;font-size:11px}.mac-files time{font-size:8px}
  .mac-dock{gap:4px;padding:5px 8px 8px;border-radius:14px;bottom:max(8px,env(safe-area-inset-bottom))}
- .mac-dock a,.mac-dock button{width:43px;height:43px}.mac-dock svg{width:40px;height:40px}.mac-dock-divider{height:28px}
+ .mac-dock a,.mac-dock button{width:43px;height:43px}.mac-dock svg{width:40px;height:40px}
  .mac-desktop-icons{right:8px;top:calc(var(--menu-height) + 13px)}.mac-icon{width:88px;min-height:86px}.mac-icon svg{width:58px;height:51px}
  .mac-about-body{padding:18px}
 }
