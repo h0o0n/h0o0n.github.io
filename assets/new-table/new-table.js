@@ -166,6 +166,20 @@
   }
   function render() {
     const query = normalize(search.value), onReviews = view === "reviews";
+    const national = byId("nt-national"), onNational = Boolean(national && view === "nationwide");
+    if(national) national.hidden = !onNational;
+    search.closest("label").hidden = onNational;
+    if(onNational){
+      byId("nt-discovery-header").hidden = true;
+      manage.hidden = true;
+      byId("nt-manual-review").hidden = true;
+      root.querySelector(".nt-footnote").hidden = true;
+      if (town) town.root.hidden = true;
+      list.hidden = true;
+      more.hidden = true;
+      status.hidden = true;
+      return;
+    }
     if (manage) manage.hidden = !onReviews && !reviewMode;
     if (query && !onReviews) loadArchive();
     const data = query ? archive || recent : recent || archive;

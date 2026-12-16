@@ -1,0 +1,40 @@
+{
+  "name": "h0o0n-new-table-search",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": {
+    "SITE_ORIGIN": "https://h0o0n.github.io",
+    "UPSTREAM_DAILY_LIMIT": "150"
+  },
+  "observability": {
+    "enabled": false
+  },
+  "ratelimits": [
+    {
+      "name": "SEARCH_RATE",
+      "namespace_id": "1001",
+      "simple": {
+        "limit": 12,
+        "period": 60
+      }
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "SEARCH_BUDGET",
+        "class_name": "SearchBudget"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "SearchBudget"
+      ]
+    }
+  ]
+}
