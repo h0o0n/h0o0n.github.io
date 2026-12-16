@@ -52,3 +52,4 @@
 #new-table .nt-room-dialog .nt-town-story,#new-table .nt-room-album summary{color:#f4ead6}
 #new-table .nt-room-dialog .nt-town-link{background:#edc986;color:#241f2a;border-color:#edc986}
 #new-table .nt-room-dialog .nt-town-close,#new-table .nt-room-label{background:#17243af2;color:#fbe1aa;border-color:#a48a5e}
+.nt-game-launch #new-table .nt-room-dialog,.nt-game-launch #new-table .nt-room-dialog #nt-town-review{background:#142039}
