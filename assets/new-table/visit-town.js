@@ -1,0 +1,152 @@
+(() => {
+  "use strict";
+  const byId = id => document.getElementById(id);
+  const root = byId("nt-town");
+  if (!root) return;
+  const cities = byId("nt-town-cities"), street = byId("nt-town-street"), empty = byId("nt-town-empty");
+  const dialog = byId("nt-town-dialog"), panel = byId("nt-town-review"), more = byId("nt-town-more");
+  const svgNS = "http://www.w3.org/2000/svg";
+  const colors = [["#53364f","#e37a71","#f6b18d"],["#2c5259","#70bba5","#e0cb7e"],["#383c63","#9291e4","#f5baa9"],["#573c2c","#e5a973","#f5d18c"]];
+  const metros = [
+    ["서울","서울특별시"],["부산","부산광역시"],["대구","대구광역시"],["인천","인천광역시"],
+    ["광주","광주광역시"],["대전","대전광역시"],["울산","울산광역시"],["세종","세종특별자치시"]
+  ];
+  let city = "", openedBy = null, limit = 18, displayed = [], signature = "";
+  function cityFrom(address) {
+    const parts = address.normalize("NFC").trim().split(/\s+/);
+    const first = parts[0];
+    const metro = metros.find(pair => pair.includes(first) || (first === "서울시" && pair[0] === "서울"));
+    if (metro) return metro[0];
+    const local = /도$/u.test(first) ? parts[1] : first;
+    return local && /^[가-힣]{2,}(?:시|군)$/u.test(local) ? local : "";
+  }
+  function add(parent, tag, string, classes) {
+    const node = document.createElement(tag);
+    if (classes) node.className = classes;
+    node.textContent = string;
+    parent.append(node);
+    return node;
+  }
+  function button(parent, value, classes) {
+    const node = add(parent,"button",value,classes);
+    node.type = "button";
+    return node;
+  }
+  function art(parent, index, asleep = false) {
+    const [base, roof, trim] = colors[index % colors.length];
+    const scene = document.createElementNS(svgNS,"svg");
+    const rect = (x,y,w,h,fill) => {
+      const node = document.createElementNS(svgNS,"rect");
+      for (const [key,value] of Object.entries({x,y,width:w,height:h,fill})) node.setAttribute(key,value);
+      scene.append(node);
+    };
+    scene.setAttribute("viewBox","0 0 112 74");
+    scene.setAttribute("shape-rendering","crispEdges");
+    scene.setAttribute("aria-hidden","true");
+    scene.setAttribute("focusable","false");
+    rect(11,65,91,4,"#1c2033"); rect(16,66,80,2,"#4d4560");
+    rect(17,27,78,37,"#161826"); rect(20,29,72,33,base);
+    rect(23,16,66,8,roof); rect(18,23,76,5,roof); rect(14,28,84,5,"#181a29");
+    rect(19,29,74,3,trim); rect(27,36,35,17,"#1f2131"); rect(30,39,29,11,asleep?"#41435a":"#ffd778");
+    if(!asleep){ rect(30,39,29,3,"#ffefb4"); rect(39,39,2,11,"#c17851"); rect(49,39,2,11,"#c17851"); }
+    rect(67,35,17,28,"#222437"); rect(70,39,11,24,"#594056"); rect(72,40,7,9,asleep?"#444258":"#ffd778"); rect(78,54,2,2,"#ffe5a0");
+    rect(25,54,38,3,trim); rect(31,9,29,10,"#1a1b2c"); rect(34,11,23,5,asleep?"#625571":"#ffca7a");
+    rect(36,12,5,2,"#68607c"); rect(44,12,4,2,"#68607c"); rect(51,12,4,2,"#68607c");
+    rect(8,57,5,7,"#5b3a50"); rect(7,53,7,4,"#67a78f"); rect(98,57,6,8,"#5b3a50"); rect(97,52,8,5,"#67a78f");
+    if(!asleep){rect(101,16,2,8,"#ffdf9b");rect(98,19,8,2,"#ffdf9b");rect(9,14,2,2,"#a99bd3");}
+    parent.append(scene);
+  }
+  [1,0,2].forEach(i => art(byId("nt-town-scenery"),i,true));
+  const areaFor = place => cityFrom(place.address) || "기타 지역";
+  function render(reviews, query, status, edit) {
+    const areas = new Map();
+    for (const place of reviews) {
+      const area = areaFor(place);
+      areas.set(area,(areas.get(area) || 0) + 1);
+    }
+    if (city && !areas.has(city)) city = "";
+    const nextSignature = JSON.stringify([status,[...areas],reviews.map(p => [p.name,p.address,p.visitedOn]),query,city]);
+    if (nextSignature !== signature) { limit = 18; signature = nextSignature; }
+    const focusKey = cities.contains(document.activeElement) ? document.activeElement.dataset.city : undefined;
+    const names = [...areas.keys()].sort((a,b) => a.localeCompare(b,"ko"));
+    const all = [["","전체 도시",reviews.length], ...names.map(name => [name,name,areas.get(name)])];
+    cities.replaceChildren();
+    for (const [value,label,count] of all) {
+      const node = button(cities,label,"nt-town-city");
+      node.dataset.city = value;
+      if (count) add(node,"span",String(count));
+      node.setAttribute("aria-pressed",String(city === value));
+      node.onclick = () => { city = value; render(reviews,query,status,edit); };
+    }
+    if (focusKey !== undefined) [...cities.children].find(b=>b.dataset.city===focusKey)?.focus({preventScroll:true});
+    byId("nt-town-title").textContent = city ? city + " 맛집 골목" : "맛집 골목";
+    byId("nt-town-score").textContent = names.length + " 도시 · " + reviews.length + " 방문";
+    displayed = reviews.filter(p => (!city || areaFor(p) === city) && (!query || p.searchKey.includes(query)));
+    street.replaceChildren();
+    displayed.slice(0,limit).forEach(place => {
+      const cell = add(street,"li","","nt-town-lot");
+      const door = button(cell,"","nt-town-door");
+      door.setAttribute("aria-haspopup","dialog");
+      const picture = add(door,"div","","nt-town-store");
+      art(picture,Array.from(place.name).reduce((sum,c)=>sum+c.codePointAt(0),0));
+      const label = add(door,"span","","nt-town-sign");
+      add(label,"span",areaFor(place),"nt-town-area");
+      add(label,"strong",place.name);
+      door.onclick = () => open(place,door,edit);
+    });
+    empty.hidden = displayed.length > 0;
+    street.hidden = !displayed.length;
+    const note = status === "loading" ? "방문 기록을 불러오는 중…" :
+      status === "failed" ? "방문 기록을 불러오지 못했어요." :
+      reviews.length ? "이 골목엔 검색 결과가 없어요." : "아직 불이 켜진 가게가 없어요.";
+    byId("nt-town-empty-label").textContent = note;
+    more.hidden = displayed.length <= limit;
+    more.onclick = () => {
+      const firstNew = limit;
+      limit += 18;
+      render(reviews,query,status,edit);
+      street.children[firstNew]?.querySelector("button")?.focus();
+    };
+  }
+  function open(place, trigger, edit) {
+    if (!dialog.showModal) return;
+    openedBy = trigger;
+    panel.replaceChildren();
+    const cover = add(panel,"div","","nt-town-cover");
+    const close = button(cover,"×","nt-town-close");
+    close.setAttribute("aria-label","후기 닫기");
+    close.onclick = () => dialog.close();
+    if (place.photo) {
+      const photo = add(cover,"img","","nt-town-photo");
+      photo.alt = place.name + " 방문 사진";
+      photo.src = place.photo;
+      photo.referrerPolicy = "no-referrer";
+      photo.onerror = () => { photo.remove(); art(cover,2); };
+    } else art(cover,2);
+    const body = add(panel,"div","","nt-town-talk");
+    add(body,"p","✦  " + areaFor(place) + "  /  방문 기록","nt-town-kicker");
+    const heading = add(body,"h2",place.name);
+    heading.id = "nt-town-review-title";
+    add(body,"time",place.visitedOn).dateTime = place.visitedOn;
+    add(body,"p",place.address,"nt-town-address");
+    if (place.note) add(body,"p",place.note,"nt-town-line");
+    if (place.body) add(body,"p",place.body,"nt-town-story");
+    const actions = add(body,"div","","nt-town-actions");
+    const link = add(actions,"a","네이버 원문 보기 ↗","nt-town-link");
+    link.href = place.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    if (edit && byId("nt-review-mode").getAttribute("aria-pressed") === "true") {
+      button(actions,"후기 수정","nt-town-edit").onclick = () => { dialog.close(); openedBy = null; edit(place); };
+    }
+    dialog.showModal();
+    close.focus();
+  }
+  dialog.addEventListener("click",event => {
+    if(event.target !== dialog) return;
+    const bounds = dialog.getBoundingClientRect();
+    if(event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
+  });
+  dialog.addEventListener("close",() => { openedBy?.focus({preventScroll:true}); openedBy = null; });
+  window.newTableVisitTown = { cityFrom, root, render, open };
+})();

@@ -13,7 +13,8 @@ REPO_ID = 622798605
 PREFIX = "[신상맛집 후기 등록]"
 MARKER = "NEW_TABLE_REVIEW_V1"
 DESTINATION = Path("assets/new-table/reviews.json")
-BUNDANG = re.compile(r"성남시\s+분당구(?:\s|$)")
+METROS = frozenset(("서울","서울특별시","서울시","부산","부산광역시","대구","대구광역시","인천","인천광역시","광주","광주광역시","대전","대전광역시","울산","울산광역시","세종","세종특별자치시"))
+LOCAL_CITY = re.compile(r"[가-힣]{2,}(?:시|군)")
 SAFE_NAME = re.compile(r"[A-Za-z0-9_-]{1,80}")
 SAFE_LOG = re.compile(r"[0-9]{1,30}")
 
@@ -85,8 +86,12 @@ def parse_event(event):
         raise ValueError("invalid submission record")
     name = clean(obj.get("name", ""),120,required=True)
     address = clean(obj.get("address", ""),240,required=True)
-    if not BUNDANG.search(address):
-        raise ValueError("listing must be in Bundang")
+    parts = address.split()
+    local = (parts[1] if len(parts) > 1 and parts[0].endswith("도") else parts[0]) if parts else ""
+    if len(parts) < 3 or not re.search(r"[0-9]", address) or not (
+        parts[0] in METROS or LOCAL_CITY.fullmatch(local)
+    ):
+        raise ValueError("a Korean address with a city and building number is required")
     visited_str = obj.get("visitedOn", "")
     if not isinstance(visited_str,str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", visited_str):
         raise ValueError("invalid visit date")
@@ -138,5 +143,5 @@ if __name__ == "__main__":
         print("Validated an owner-approved review.")
     except (OSError,ValueError,TypeError,KeyError) as exc:
         # Log a generic reason; never log issue data or raw parser errors.
-        print("Review not imported. Check author, date, Bundang address and link.",file=sys.stderr)
+        print("Review not imported. Check author, date, city address and link.",file=sys.stderr)
         sys.exit(1)
