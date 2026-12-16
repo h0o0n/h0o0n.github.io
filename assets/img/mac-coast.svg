@@ -1,12 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
 <defs>
-  <linearGradient id="sky" x2=".4" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#253d8f"/><stop offset=".5" stop-color="#638bd2"/><stop offset=".75" stop-color="#e6b0c1"/><stop offset="1" stop-color="#ffd6a7"/></linearGradient>
-  <linearGradient id="water" x2=".13" y2="1"><stop stop-color="#d8aeb6"/><stop offset=".28" stop-color="#5e83af"/><stop offset="1" stop-color="#324b86"/></linearGradient>
+  <linearGradient id="sky" x2=".4" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#172f63"/><stop offset=".5" stop-color="#698bbb"/><stop offset=".75" stop-color="#e7b0b3"/><stop offset="1" stop-color="#ffe2b9"/></linearGradient>
+  <linearGradient id="water" x2=".13" y2="1"><stop stop-color="#d8aeb6"/><stop offset=".28" stop-color="#5e83af"/><stop offset="1" stop-color="#253e65"/></linearGradient>
   <linearGradient id="distant" x2="0" y2="1"><stop stop-color="#7885bf"/><stop offset="1" stop-color="#9a9fc5"/></linearGradient>
   <linearGradient id="headland" x2=".9" y2="1"><stop stop-color="#6f829f"/><stop offset=".56" stop-color="#394871"/><stop offset="1" stop-color="#283f68"/></linearGradient>
   <linearGradient id="main" x1="0" y1="0" x2=".82" y2="1"><stop stop-color="#9991a4"/><stop offset=".2" stop-color="#786984"/><stop offset=".43" stop-color="#514969"/><stop offset="1" stop-color="#213352"/></linearGradient>
-  <linearGradient id="near" x2=".5" y2="1"><stop stop-color="#466662"/><stop offset=".3" stop-color="#305657"/><stop offset="1" stop-color="#182c41"/></linearGradient>
+  <linearGradient id="near" x2=".5" y2="1"><stop stop-color="#466662"/><stop offset=".3" stop-color="#305657"/><stop offset="1" stop-color="#142a3b"/></linearGradient>
   <radialGradient id="glow"><stop stop-color="#ffe6b7" stop-opacity=".72"/><stop offset=".37" stop-color="#f8c1b8" stop-opacity=".37"/><stop offset="1" stop-color="#efadbc" stop-opacity="0"/></radialGradient>
+  <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".72" numOctaves="3" seed="12" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
   <filter id="haze"><feGaussianBlur stdDeviation="18"/></filter>
 </defs>
 <path fill="url(#sky)" d="M0 0h1600v1000H0z"/>
@@ -16,11 +17,12 @@
  <path d="M490 231q166-39 288-21" stroke="#bac7f1" opacity=".24" stroke-width="16"/>
 </g>
 <path d="M0 549q306-38 579-24t521-4q255-36 500-34v513H0Z" fill="url(#water)"/>
-<path d="M151 568q339-32 523-21 259 12 387-14 300-43 539-34m-1303 106q403-23 659-32 346-26 644-26m-926 66q350-29 794-20m-444 62 546-37m-769 75q384-30 635-15" fill="none" stroke="#f6cfbc" stroke-opacity=".23" stroke-width="4"/>
+<path d="M151 568q339-32 523-21 259 12 387-14 300-43 539-34m-1303 106q403-23 659-32 346-26 644-26m-926 66q350-29 794-20m-444 62 546-37m-769 75q384-30 635-15" fill="none" stroke="#f6cfbc" stroke-opacity=".16" stroke-width="1.5"/>
 <path d="M0 412c147 21 240 23 338 69 59 27 76 41 171 49 18 1 31 12 72 21-172 18-349 22-581 17Z" fill="url(#distant)"/>
 <path d="M0 421c104 8 155 35 227 57 64 20 83 56 172 66 77 9 118 41 231 51-47 25-97 22-150 39-84 34-223 47-480 56Z" fill="url(#headland)"/>
 <path d="M0 495c80 23 104 28 169 54 54 23 56 66 135 86 77 19 129 15 172 37 44 24 77 32 148 36 27 2 92 13 115 32-36 26-92 27-156 49-62 22-119 44-179 83-96 62-260 96-404 98Z" fill="url(#main)"/>
 <path d="M0 538c140 63 86 109 246 139 99 19 111 17 182 51 47 22 101 19 153 30-116 21-128 34-188 46C327 819 150 775 0 759Z" fill="#7d718e" opacity=".4"/>
 <path d="M0 695c100 13 194 74 280 70 45 0 95 2 159 31 48 20 122 13 174 23 56 11 79 27 137 32 116 11 157 60 278 47 73-8 151 12 229 49 88 43 212 29 343 26v27H0Z" fill="url(#near)"/>
 <path d="M0 788c105 21 180 51 259 51 98-3 171 37 263 32 90-3 153 29 218 40 97 17 181 22 260 32 56 7 153 36 289 57H0Z" fill="#122b3d" opacity=".47"/>
+<rect width="1600" height="1000" filter="url(#grain)" opacity=".045" style="mix-blend-mode:soft-light" pointer-events="none"/>
 </svg>

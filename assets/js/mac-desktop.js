@@ -88,21 +88,151 @@
     else hide(w, action, focus);
   }
   const normalClick = (event) => event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+
+  const iconSpace = desktop.querySelector('.mac-desktop-icons');
+  const storageKey = 'h0o0n.desktop.icons.v1';
+  const formats = ['desktop','mobile'];
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(storageKey) || '{}'); } catch {}
+  if (!saved || typeof saved !== 'object') saved = {};
+  const placements = Object.fromEntries(formats.map(mode => [mode, Object.create(null)]));
+  for (const mode of formats) {
+    for (const icon of icons) {
+      const key = icon.dataset.desktopIcon;
+      const value = saved[mode]?.[key];
+      if (Array.isArray(value) && value.length === 2 &&
+          value.every(n => Number.isFinite(n) && n >= 0 && n <= 1)) placements[mode][key] = value;
+    }
+  }
+  const format = () => mobile.matches ? 'mobile' : 'desktop';
+  const savePlacements = () => {
+    try { localStorage.setItem(storageKey, JSON.stringify(placements)); } catch {}
+  };
+  const maxPosition = (item, rect) => ({
+    x: Math.max(0, rect.width - item.offsetWidth - 8),
+    y: Math.max(0, rect.height - item.offsetHeight - 5)
+  });
+  const bound = (x, limit) => Math.max(0, Math.min(limit, x));
+  const placeIcon = (item,x,y) => {
+    item.style.right = 'auto';
+    item.style.left = x + 'px';
+    item.style.top = y + 'px';
+  };
+  function renderIcons() {
+    const rect = iconSpace.getBoundingClientRect();
+    for (const icon of icons) {
+      const item = icon.parentElement;
+      const value = placements[format()][icon.dataset.desktopIcon];
+      if (!value) {
+        for (const prop of ['left','right','top']) item.style.removeProperty(prop);
+      } else {
+        const max = maxPosition(item,rect);
+        placeIcon(item, value[0] * max.x, value[1] * max.y);
+      }
+    }
+  }
+  function commitIcon(icon,x,y) {
+    const item = icon.parentElement, rect = iconSpace.getBoundingClientRect();
+    const max = maxPosition(item,rect), key = icon.dataset.desktopIcon;
+    const wanted = [bound(x,max.x),bound(y,max.y)];
+    const other = icons.filter(candidate => candidate !== icon).map(candidate => {
+      const b = candidate.parentElement.getBoundingClientRect();
+      return [b.left - rect.left,b.top - rect.top,b.right - rect.left,b.bottom - rect.top];
+    });
+    const overlaps = ([left,top]) => other.some(([x1,y1,x2,y2]) =>
+      left < x2 && top < y2 && left + item.offsetWidth > x1 && top + item.offsetHeight > y1);
+    let next = wanted;
+    if (overlaps(wanted)) {
+      let nearest = null, distance = Infinity;
+      for (let dx = -132; dx <= 132; dx += 12) {
+        for (let dy = -132; dy <= 132; dy += 12) {
+          if (dx*dx + dy*dy >= distance) continue;
+          const choice = [bound(wanted[0] + dx,max.x),bound(wanted[1] + dy,max.y)];
+          if (!overlaps(choice)) {
+            nearest = choice; distance = dx*dx + dy*dy;
+          }
+        }
+      }
+      if (nearest) next = nearest;
+    }
+    placements[format()][key] = [max.x ? next[0]/max.x : 0,max.y ? next[1]/max.y : 0];
+    placeIcon(item,...next);
+    savePlacements();
+  }
+  renderIcons();
+  let resizeFrame = 0;
+  window.addEventListener('resize', () => {
+    window.cancelAnimationFrame(resizeFrame);
+    resizeFrame = window.requestAnimationFrame(renderIcons);
+  });
+  desktop.querySelectorAll('[data-reset-icons]').forEach(resetIcons => resetIcons.addEventListener('click', () => {
+    placements[format()] = Object.create(null);
+    savePlacements();
+    renderIcons();
+    closeMenus();
+    resetIcons.closest('details')?.querySelector('summary')?.focus({preventScroll:true});
+  }));
+
   icons.forEach(link => {
-    const key = link.dataset.desktopIcon;
+    const key = link.dataset.desktopIcon, item = link.parentElement;
+    let pointer = null, suppressClicksUntil = 0;
+    link.addEventListener('dragstart', event => event.preventDefault());
+    link.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || !normalClick(event)) return;
+      const rect = iconSpace.getBoundingClientRect();
+      const origin = item.getBoundingClientRect();
+      pointer = { id:event.pointerId, x:event.clientX, y:event.clientY,
+        offsetX:origin.left-rect.left, offsetY:origin.top-rect.top, moved:false };
+      suppressClicksUntil = 0;
+      link.setPointerCapture(event.pointerId);
+    });
+    link.addEventListener('pointermove', event => {
+      if (!pointer || pointer.id !== event.pointerId) return;
+      if (event.pointerType === 'mouse' && !(event.buttons & 1)) { pointer = null; return; }
+      const dx = event.clientX-pointer.x, dy = event.clientY-pointer.y;
+      if (!pointer.moved) {
+        if (Math.hypot(dx,dy) < 5) return;
+        pointer.moved = true;
+        item.classList.add('is-icon-dragging');
+        select(key);
+      }
+      const max = maxPosition(item,iconSpace.getBoundingClientRect());
+      placeIcon(item,bound(pointer.offsetX+dx,max.x),bound(pointer.offsetY+dy,max.y));
+    });
+    const stop = (event,commit) => {
+      if (!pointer || pointer.id !== event.pointerId) return;
+      const move = pointer; pointer = null;
+      item.classList.remove('is-icon-dragging');
+      if (!move.moved) return;
+      suppressClicksUntil = performance.now()+350;
+      if (commit) commitIcon(link,move.offsetX+event.clientX-move.x,move.offsetY+event.clientY-move.y);
+      else renderIcons();
+    };
+    link.addEventListener('pointerup', event => stop(event,true));
+    link.addEventListener('pointercancel', event => stop(event,false));
+    link.addEventListener('lostpointercapture', event => stop(event,false));
     link.addEventListener('click', event => {
       if (!normalClick(event)) return;
       event.preventDefault();
+      if (performance.now() < suppressClicksUntil && event.detail > 0) return;
       select(key);
       if (coarse.matches || event.detail === 0) open(key, link);
     });
     link.addEventListener('dblclick', event => {
       if (!normalClick(event) || coarse.matches) return;
       event.preventDefault();
+      if (performance.now() < suppressClicksUntil) return;
       open(key, link);
     });
     link.addEventListener('keydown', event => {
-      if (event.key === ' ') { event.preventDefault(); select(key); open(key, link); }
+      if (event.key === ' ') { event.preventDefault(); select(key); open(key, link); return; }
+      const vectors = {ArrowLeft:[-18,0],ArrowRight:[18,0],ArrowUp:[0,-18],ArrowDown:[0,18]};
+      if (!event.shiftKey || !vectors[event.key]) return;
+      event.preventDefault();
+      const [dx,dy] = vectors[event.key];
+      const rect = iconSpace.getBoundingClientRect(), origin = item.getBoundingClientRect();
+      select(key);
+      commitIcon(link,origin.left - rect.left + dx,origin.top - rect.top + dy);
     });
   });
   desktop.querySelectorAll('[data-open]').forEach(link => link.addEventListener('click', event => {
