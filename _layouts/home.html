@@ -36,6 +36,71 @@ layout: blog
   {% endfor %}
 {% endif %}
 
+{% assign desk_posts = site.posts | where_exp: "item", "item.hidden != true" %}
+<section class="desk-hero" aria-labelledby="desk-heading">
+  <div class="desk-intro">
+    <div class="desk-kicker"><span></span> PERSONAL WORKSPACE</div>
+    <h2 id="desk-heading">나만의<br>작업공간<span>.</span></h2>
+    <p>기록을 읽고, 도구를 열고,<br class="desk-hero-break"> 동네의 새 가게를 찾는 곳.</p>
+  </div>
+  <div class="desk-wallpaper" aria-hidden="true">
+    <div class="desk-grid"></div>
+    <div class="desk-orbit desk-orbit-one"></div><div class="desk-orbit desk-orbit-two"></div>
+    <div class="desk-planet"></div><div class="desk-satellite"></div>
+    <span class="desk-corner desk-corner-tr">FIG.01&nbsp; / &nbsp;DESK</span>
+    <span class="desk-corner desk-corner-bl">37° 23′ N &nbsp;·&nbsp; BUNDANG</span>
+    <span class="desk-star desk-star-one">✦</span><span class="desk-star desk-star-two">+</span>
+  </div>
+</section>
+
+<section class="desk-launcher" aria-labelledby="desk-launcher-title">
+  <div class="desk-section-head"><div><span class="desk-section-index">01 / LAUNCHER</span><h2 id="desk-launcher-title">폴더 열기</h2></div><span class="desk-section-hint">한 번 누르면 열려요</span></div>
+  <nav class="desk-apps" aria-label="작업공간 폴더">
+    <a class="desk-app desk-app-archive" href="#recent" data-desk-window="desk-archive">
+      <span class="desk-app-icon"><svg viewBox="0 0 40 40" aria-hidden="true" fill="none"><path d="M5 12a4 4 0 0 1 4-4h8l4 4h10a4 4 0 0 1 4 4v13a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V12Z" fill="#e7dcff" stroke="#553587" stroke-width="1.4"/><path d="M6 17h28" stroke="#553587" stroke-opacity=".45" stroke-width="1.4"/><path d="M11 26h10" stroke="#553587" stroke-width="1.6" stroke-linecap="round"/></svg></span><svg class="desk-card-arrow" aria-hidden="true" viewBox="0 0 20 20" fill="none" width="17" height="17"><path d="M5 15 15 5M7 5h8v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="desk-app-label"><strong>글 보관함</strong><small>블로그 글 {{ desk_posts.size }}개</small></span>
+    </a>
+    <a class="desk-app desk-app-calculator" href="#calculator" data-desk-calculator>
+      <span class="desk-app-icon"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="10" y="5" width="20" height="30" rx="5" fill="#ddf6e7" stroke="#146145" stroke-width="1.6"/><rect x="14" y="9" width="12" height="7" rx="1.5" fill="#a3e4be"/><path d="M15 21h2m6 0h2m-10 5h2m6 0h2m-10 5h2m6 0h2" stroke="#146145" stroke-width="1.8" stroke-linecap="round"/></svg></span><svg class="desk-card-arrow" aria-hidden="true" viewBox="0 0 20 20" fill="none" width="17" height="17"><path d="M5 15 15 5M7 5h8v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="desk-app-label"><strong>휴대폰 총비용 계산기</strong><small>자급제 vs 통신사 약정</small></span>
+    </a>
+    <a class="desk-app desk-app-food" href="{{ '/new-table/' | relative_url }}" data-desk-window="desk-food">
+      <span class="desk-app-icon"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M31 17c0 9-11 17-11 17S9 26 9 17a11 11 0 0 1 22 0Z" fill="#ffe7bf" stroke="#874110" stroke-width="1.6"/><circle cx="20" cy="17" r="4" fill="#ffc678" stroke="#874110" stroke-width="1.5"/></svg></span><svg class="desk-card-arrow" aria-hidden="true" viewBox="0 0 20 20" fill="none" width="17" height="17"><path d="M5 15 15 5M7 5h8v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="desk-app-label"><strong>신상맛집</strong><small>분당 최근 인허가 음식점</small></span>
+    </a>
+  </nav>
+</section>
+
+<dialog class="desk-window" id="desk-archive" aria-labelledby="desk-archive-title">
+  <div class="desk-window-bar">
+    <div><span class="desk-section-index">DESK / ARCHIVE</span><h2 id="desk-archive-title">글 보관함</h2></div>
+    <form method="dialog"><button type="submit" class="desk-close" aria-label="글 보관함 닫기">×</button></form>
+  </div>
+  <div class="desk-window-content">
+    <label class="desk-search">글 검색<input type="search" id="desk-archive-query" placeholder="제목이나 카테고리로 찾기" autocomplete="off" autofocus></label>
+    <p id="desk-archive-status" class="desk-window-status" role="status">{{ desk_posts.size }}개 글</p>
+    <ul class="desk-file-list">
+    {% for post in desk_posts %}
+      <li data-desk-file data-categories="{{ post.categories | join: ' ' | escape }}">
+        <a href="{{ post.url | relative_url }}"><span>{{ post.title | escape }}</span><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y.%m.%d" }}</time></a>
+      </li>
+    {% endfor %}
+    </ul>
+  </div>
+</dialog>
+
+<dialog class="desk-window" id="desk-food" data-source="{{ '/assets/new-table/places.json' | relative_url }}" aria-labelledby="desk-food-title">
+  <div class="desk-window-bar">
+    <div><span class="desk-section-index">DESK / LOCAL</span><h2 id="desk-food-title">신상맛집</h2></div>
+    <form method="dialog"><button type="submit" class="desk-close" aria-label="신상맛집 닫기" autofocus>×</button></form>
+  </div>
+  <div class="desk-window-content">
+    <p id="desk-food-status" class="desk-window-status" role="status">분당 일반음식점의 최근 인허가 목록</p>
+    <ul id="desk-food-list" class="desk-file-list"></ul>
+    <a class="desk-window-link" href="{{ '/new-table/' | relative_url }}">전체 목록에서 검색하기 <span aria-hidden="true">↗</span></a>
+  </div>
+</dialog>
+
 <details id="calculator" class="home-section calculator-disclosure">
   <summary class="tool-link">
     <span class="tool-copy">
@@ -53,19 +118,18 @@ layout: blog
 <script>
   (() => {
     const calculator = document.getElementById('calculator');
-    const link = document.querySelector('a[href="#calculator"]');
     const openFromHash = () => {
       if (window.location.hash === '#calculator') calculator.open = true;
     };
-    link?.addEventListener('click', () => { calculator.open = true; });
     window.addEventListener('hashchange', openFromHash);
     openFromHash();
   })();
 </script>
+<script defer src="{{ '/assets/js/desk.js' | relative_url }}"></script>
 
 {% if posts.size > 0 %}
-<section class="home-section" aria-labelledby="posts-title">
-  <h2 id="posts-title">최근 글</h2>
+<section id="recent" class="home-section desk-recent" aria-labelledby="posts-title">
+  <div class="desk-section-head"><div><span class="desk-section-index">02 / RECENT</span><h2 id="posts-title">최근 글</h2></div></div>
   {% for post in posts %}
     <article class="post-row">
       <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y. %m. %d." }}</time>

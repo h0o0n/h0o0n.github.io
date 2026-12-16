@@ -6,15 +6,16 @@
   {% seo %}
   {% include favicons.html %}
   <link rel="stylesheet" href="{{ '/assets/css/blog.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/desk.css' | relative_url }}">
 </head>
-<body>
+<body{% if page.layout == 'home' %} class="desk-page"{% endif %}>
   <a class="skip-link" href="#content">본문으로 이동</a>
   <header class="site-header">
     <div class="shell header-inner">
       {% if page.layout == 'home' %}
-        <h1 class="wordmark"><a href="{{ '/' | relative_url }}">{{ site.title | escape }}</a></h1>
+        <h1 class="wordmark"><a href="{{ '/' | relative_url }}"><span class="desk-brand-mark" aria-hidden="true">H</span><span>{{ site.title | escape }}<small> / desk</small></span></a></h1>
       {% else %}
-        <a class="wordmark" href="{{ '/' | relative_url }}">{{ site.title | escape }}</a>
+        <a class="wordmark" href="{{ '/' | relative_url }}"><span class="desk-brand-mark" aria-hidden="true">H</span><span>{{ site.title | escape }}<small> / desk</small></span></a>
       {% endif %}
       <nav aria-label="주 메뉴">
         <a href="{{ '/new-table/' | relative_url }}"{% if page.url == '/new-table/' %} aria-current="page"{% endif %}>신상맛집</a>
@@ -23,6 +24,18 @@
       </nav>
     </div>
   </header>
+  {% if page.layout == 'home' %}
+  <button type="button" class="desk-edge-trigger" id="desk-edge-trigger" aria-expanded="false" aria-controls="desk-edge-menu" hidden>☰ <span>메뉴</span></button>
+  <aside id="desk-edge-menu" class="desk-edge-menu" aria-label="작업공간 메뉴" hidden>
+    <button type="button" class="desk-close" id="desk-edge-close" aria-label="왼쪽 메뉴 닫기">×</button>
+    <nav aria-label="작업공간 바로가기">
+      <a href="{{ '/' | relative_url }}">홈</a>
+      <a href="#recent" data-desk-window="desk-archive">글 보관함</a>
+      <a href="#calculator">휴대폰 총비용 계산기</a>
+      <a href="{{ '/new-table/' | relative_url }}" data-desk-window="desk-food">신상맛집</a>
+    </nav>
+  </aside>
+  {% endif %}
   <main id="content" class="shell site-main">
     {% unless page.layout == 'home' %}
       <h1 class="page-title">{{ page.title | escape }}</h1>
