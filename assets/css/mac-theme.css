@@ -4,3 +4,15 @@
 --mac-text:#202c40;--mac-muted:#4c5d74;--mac-blue:#1462b9;--mac-blue-fill:#e2eefc;--mac-blue-button:#126cce;--mac-focus:#096ad2;
 --mac-radius:12px;--mac-control:9px;--mac-soft-shadow:0 2px 6px #243b5710,0 11px 34px #28415f0b
 }
+
+:root[data-desk-mode="night"] {
+  color-scheme:dark;
+  --mac-panel:#1a2231;--mac-white:#202b3c;--mac-canvas:#151e2c;
+  --mac-toolbar:#222e40;--mac-sidebar:#1c293b;--mac-border:#3a4b62;
+  --mac-text:#e7edf7;--mac-muted:#acbdd3;--mac-blue:#a4ceff;
+  --mac-blue-fill:#263f62;--mac-blue-button:#165dab;--mac-focus:#9dcaff;
+  --mac-soft-shadow:0 2px 6px #050a1480,0 12px 34px #050a143b;
+}
+[data-desk-mode="night"] .mac-embedded-page,
+[data-desk-mode="night"] .mac-content-page { color-scheme:dark; }
+:root.mac-embedded-page[data-desk-mode="night"] { color-scheme:dark; }

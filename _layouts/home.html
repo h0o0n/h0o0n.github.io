@@ -2,14 +2,16 @@
 ---
 {% assign desktop_posts = site.posts | where_exp: "item", "item.hidden != true" %}
 <!doctype html>
-<html lang="{{ site.lang | default: 'ko-KR' }}">
+<html lang="{{ site.lang | default: 'ko-KR' }}" data-desk-theme>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   {% seo %}
   {% include favicons.html %}
+  <script src="{{ '/assets/js/mac-theme-mode.js' | relative_url }}"></script>
   <link rel="stylesheet" href="{{ '/assets/css/mac-theme.css' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/css/mac-desktop.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/mac-scenes.css' | relative_url }}">
 </head>
 <body class="mac-page">
   <a class="mac-skip" href="#mac-dock">Dock으로 이동</a>
@@ -28,7 +30,10 @@
       </nav>
       <div class="mac-system"><time id="mac-clock"></time></div>
     </header>
-    <div class="mac-wallpaper" aria-hidden="true"></div>
+    <div class="mac-wallpaper" aria-hidden="true">
+      <div class="mac-scene mac-scene-day"></div><div class="mac-scene mac-scene-night"></div>
+      <div class="mac-haze"></div><div class="mac-shore mac-shore-day"></div><div class="mac-shore mac-shore-night"></div>
+    </div>
     <ul class="mac-desktop-icons" aria-label="바탕화면 폴더">
       <li><a class="mac-icon" href="#finder" draggable="false" aria-keyshortcuts="Shift+ArrowUp Shift+ArrowDown Shift+ArrowLeft Shift+ArrowRight" data-desktop-icon="finder"><svg viewBox="0 0 84 68" fill="none" aria-hidden="true"><path d="M3 16a7 7 0 0 1 7-7h20l7 8h37a7 7 0 0 1 7 7v31a7 7 0 0 1-7 7H10a7 7 0 0 1-7-7V16Z" fill="#70caff"/><path d="M3 27a6 6 0 0 1 6-6h66a6 6 0 0 1 6 6v28a7 7 0 0 1-7 7H10a7 7 0 0 1-7-7V27Z" fill="#43b7ff"/><path d="M8 22h69" stroke="#d3f3ff" stroke-opacity=".8"/><path d="M8 61h68" stroke="#1a8bd4" stroke-opacity=".65"/><path d="M33 34h18v17H33zM37 39h10m-10 4h10m-10 4h7" fill="none" stroke="#e1f7ff" stroke-width="1.4" stroke-opacity=".72" stroke-linecap="round" stroke-linejoin="round"/></svg><span>글 보관함</span></a></li>
       <li><a class="mac-icon" href="{{ '/new-table/' | relative_url }}" draggable="false" aria-keyshortcuts="Shift+ArrowUp Shift+ArrowDown Shift+ArrowLeft Shift+ArrowRight" data-desktop-icon="restaurant"><svg viewBox="0 0 84 68" fill="none" aria-hidden="true"><path d="M3 16a7 7 0 0 1 7-7h20l7 8h37a7 7 0 0 1 7 7v31a7 7 0 0 1-7 7H10a7 7 0 0 1-7-7V16Z" fill="#70caff"/><path d="M3 27a6 6 0 0 1 6-6h66a6 6 0 0 1 6 6v28a7 7 0 0 1-7 7H10a7 7 0 0 1-7-7V27Z" fill="#43b7ff"/><path d="M8 22h69" stroke="#d3f3ff" stroke-opacity=".8"/><path d="M8 61h68" stroke="#1a8bd4" stroke-opacity=".65"/><path d="M49 41c0 5.1-7 9.7-7 9.7S35 46.1 35 41a7 7 0 1 1 14 0Z" fill="none" stroke="#e1f7ff" stroke-width="1.4" stroke-opacity=".72"/><circle cx="42" cy="41" r="2" fill="#e1f7ff" fill-opacity=".68"/></svg><span>신상맛집</span></a></li>
@@ -67,7 +72,7 @@
 
     <section class="mac-window mac-appframe" id="mac-calculator" data-window="calculator" data-name="계산기" aria-labelledby="calculator-title" hidden>
       <header class="mac-titlebar" data-drag><div class="mac-lights"><button type="button" data-control="close" aria-label="창 닫기" title="닫기"><b>×</b></button></div><h2 id="calculator-title" tabindex="-1">휴대폰 총비용 계산기</h2></header>
-      <iframe data-src="{{ '/assets/calculators/phone-cost.html' | relative_url }}" title="휴대폰 총비용 계산기" allow="clipboard-write"></iframe>
+      <iframe name="h0o0n-desktop-content" data-src="{{ '/assets/calculators/phone-cost.html' | relative_url }}" title="휴대폰 총비용 계산기" allow="clipboard-write"></iframe>
     </section>
 
     <section class="mac-window mac-appframe" id="mac-browser" data-window="browser" data-name="브라우저" aria-labelledby="browser-title" hidden>
@@ -87,6 +92,7 @@
       <a href="{{ '/new-table/' | relative_url }}" data-open="restaurant" data-dock="restaurant" aria-label="신상맛집" title="신상맛집"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="13" fill="#ffb750"/><path d="M47 27c0 12-15 22-15 22S17 39 17 27a15 15 0 0 1 30 0Z" fill="#fff4df"/><circle cx="32" cy="27" r="5" fill="#ee8630"/></svg><i aria-hidden="true"></i></a>
       <button type="button" data-open="browser" data-dock="browser" aria-label="브라우저" title="브라우저"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="13" fill="#f1f7ff"/><circle cx="32" cy="32" r="19" fill="#4cb7f8"/><path d="m42 22-6 15-14 5 6-15 14-5Z" fill="#f6faff"/><path d="m42 22-6 15-8-10 14-5Z" fill="#fd5f61"/></svg><i aria-hidden="true"></i></button>
       <span class="mac-dock-divider" aria-hidden="true"></span>
+      <button type="button" data-appearance-toggle aria-label="밤 모드" title="밤 모드" aria-pressed="false"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="13" fill="#273d64"/><path d="M43 39a16 16 0 0 1-19-19 15 15 0 1 0 19 19Z" fill="#f9e1ad"/><path d="M45 17v9m-4-4h8" stroke="#e9edff" stroke-width="2" stroke-linecap="round"/></svg></button>
       <button type="button" data-desktop aria-label="바탕화면 보기" title="바탕화면 보기"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="13" fill="#8aa4ee"/><rect x="14" y="16" width="36" height="27" rx="4" stroke="#fff" stroke-width="3"/><path d="M26 48h12M32 44v4" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></button>
     </nav>
 
