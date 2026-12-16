@@ -50,3 +50,34 @@
 #nt-manual-fields{display:grid;gap:10px}
 @media(max-width:420px){.nt-town-head{align-items:flex-start;flex-direction:column;gap:7px}.nt-town-store svg{width:95%}}
 @media(prefers-reduced-motion:reduce){.nt-town-door,.nt-town-store svg{transition:none}.nt-town-door:hover svg{transform:none}}
+
+/* Registered review previews, separate from the storefront entrance controls. */
+#nt-town .nt-preview-tray[hidden],#nt-town .nt-store-preview[hidden]{display:none}
+.nt-preview-tray{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:7px 0 3px}
+.nt-preview-tray-label{font-size:.67rem;font-weight:800;white-space:nowrap}
+#nt-town .nt-preview-chip{min-height:34px;padding:4px 8px;border-radius:5px;background:#f5e0b0;color:#553c27;
+  border:1px solid #a98c65;cursor:pointer;font:inherit;font-weight:700;font-size:.7rem;line-height:1.15}
+#nt-town .nt-preview-chip[aria-expanded=true],#nt-town .nt-preview-chip:hover{background:#654a34;color:#fff5d5}
+#nt-town .nt-preview-chip:focus-visible{outline:2px solid #98542e;outline-offset:2px}
+.nt-village-shop[data-review-peek]{outline:2px solid #82522e;outline-offset:2px}
+.nt-store-preview{margin:5px 0 8px;padding:8px;display:grid;grid-template-columns:minmax(0,1fr) auto;
+  gap:8px;align-items:start;color:#4c3422;background:#faeccb;border:1px solid #a88a63;
+  box-shadow:0 2px 0 #88624333;border-radius:5px;overflow-wrap:anywhere}
+.nt-store-preview-copy{min-width:0}
+#new-table .nt-store-preview-label{margin:0 0 2px;color:#785132;font-size:.62rem;font-weight:800;letter-spacing:.02em}
+.nt-store-preview-name{display:block;font-size:.84rem}
+#new-table .nt-store-preview-note,#new-table .nt-store-preview-excerpt{margin:3px 0 0;line-height:1.37;font-size:.75rem}
+#new-table .nt-store-preview-note{font-weight:700}
+#new-table .nt-store-preview-excerpt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+.nt-store-preview-photo{display:block;width:clamp(65px,23vw,112px);height:clamp(60px,15vw,76px);object-fit:cover;border-radius:4px;background:#e1c897}
+@media(pointer:coarse){#nt-town .nt-preview-chip{min-height:44px}}
+#new-table .nt-store-preview-source{display:inline-block;margin-top:4px;color:#703d24;text-decoration:underline;font-size:.72rem;font-weight:700}
+#new-table .nt-store-preview-source:focus-visible{outline:2px solid #98542e;outline-offset:2px}
+
+/* Place the preview above paths and away from the door labels, inside the visible map. */
+#nt-town .nt-preview-tray:not([hidden]){margin:0 0 6px}
+#nt-town .nt-village-screen .nt-store-preview:not([hidden]){
+  position:absolute;top:7px;left:7px;z-index:2;width:min(350px,calc(100% - 14px));max-height:calc(50% - 18px);overflow:auto;
+  box-sizing:border-box;margin:0;line-height:1.3;box-shadow:0 4px 12px #392d30aa
+}
+@media(max-width:480px){#nt-town .nt-village-screen .nt-store-preview:not([hidden]){top:4px;max-height:calc(50% - 20px);padding:5px}}

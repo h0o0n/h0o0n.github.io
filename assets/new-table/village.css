@@ -52,18 +52,7 @@
 #new-table #nt-town .nt-town-store{background:#b3bd85}
 #new-table #nt-town .nt-town-sign strong{color:#473629}
 #new-table #nt-town .nt-town-empty{border-color:#b59b68;background:#e8d5ab}
-#new-table .nt-boot{position:absolute;inset:0;z-index:5;min-height:100%;display:grid;place-content:center;justify-items:center;gap:5px;text-align:center;
-  color:#f9e9b9;background:radial-gradient(ellipse at 50% 66%,#435744,#21392e 73%);animation:trail-splash .95s both;pointer-events:none}
-#new-table .nt-boot p{font:700 .63rem/1 ui-monospace,monospace;letter-spacing:.27em;margin:10px 0 0;color:#d9c391}
-.nt-boot strong{color:#fbebbf;font-size:clamp(2rem,7vw,3.5rem);line-height:1.2;letter-spacing:-.08em;text-shadow:3px 3px #243728}
-.nt-boot span{color:#e0cd9e;font-size:.72rem;margin-top:6px}
-.nt-boot-mark{display:flex;align-items:end;gap:4px}
-.nt-boot-mark i{display:block;width:10px;height:9px;background:#d0aa68;box-shadow:2px 2px #172c23}
-.nt-boot-mark i:nth-child(2){height:14px;background:#ead293}
-.nt-boot-mark i:nth-child(3){height:9px;background:#c78665}
-@keyframes trail-splash{0%{opacity:1}75%{opacity:1}100%{opacity:0}}
 @media(max-width:420px){.nt-village-console{display:grid;grid-template-columns:1fr auto;gap:3px 6px}.nt-village-console p{grid-column:1/-1;grid-row:2}.nt-village-console button{min-width:44px}.nt-village-console p span{display:none}.nt-village-shop{font-size:.61rem}}
-@media(prefers-reduced-motion:reduce){#new-table .nt-boot{animation:none;display:none}}
 
 #new-table .nt-pocket{display:contents}
 #new-table .nt-pocket-toggle{appearance:none;margin-left:auto;padding:6px 13px;border:1px solid #b69968;

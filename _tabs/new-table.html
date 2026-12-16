@@ -7,12 +7,25 @@ layout: blog
 ---
 
 <section id="new-table" data-source="{{ '/assets/new-table/places.json' | relative_url }}?v=categories-1" data-archive="{{ '/assets/new-table/all-places.json' | relative_url }}?v=categories-1" data-reviews="{{ '/assets/new-table/reviews.json' | relative_url }}">
-  <div id="nt-boot" class="nt-boot" hidden role="status">
-    <div class="nt-boot-mark" aria-hidden="true"><i></i><i></i><i></i></div>
-    <p>H0O0N / FOOD TRAIL</p>
-    <strong>신상맛집</strong>
-    <span>마을을 불러오는 중</span>
-  </div>
+  <section id="nt-boot" class="nt-title-screen" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="nt-title-brand" hidden>
+    <img id="nt-title-art" class="nt-title-art" alt="" data-src="{{ '/assets/new-table/title-art.webp' | relative_url }}?v=1" fetchpriority="high" decoding="async">
+    <div class="nt-title-letterbox" aria-hidden="true"></div>
+    <div class="nt-title-corners" aria-hidden="true"></div>
+    <div class="nt-title-identity">
+      <p class="nt-title-credit">H0O0N PRESENTS</p>
+      <div class="nt-title-insignia" aria-hidden="true"><span></span><svg viewBox="0 0 20 20"><path d="M9 1h2v5h3v3h5v2h-5v3h-3v5H9v-5H6v-3H1V9h5V6h3z"/></svg><span></span></div>
+      <h2 id="nt-title-brand">신상맛집</h2>
+      <p class="nt-title-wordmark">F O O D &nbsp; T R A I L</p>
+    </div>
+    <div class="nt-title-actions">
+      <div id="nt-title-loading" class="nt-title-loading">
+        <span class="nt-title-tracer" aria-hidden="true"></span>
+        <span id="nt-title-status" role="status">골목의 불을 켜는 중</span>
+      </div>
+      <button type="button" id="nt-title-start" class="nt-title-start" hidden><span aria-hidden="true">◆</span> 골목 들어가기 <span aria-hidden="true">◆</span></button>
+      <p id="nt-title-hint" class="nt-title-hint" hidden><span class="nt-title-key">Enter</span><span class="nt-title-touch">화면을 눌러 시작</span></p>
+    </div>
+  </section>
   <header class="nt-expedition" id="nt-discovery-header">
     <div class="nt-masthead">
       <span class="nt-zone">BUNDANG / FOOD QUEST</span>
@@ -132,14 +145,16 @@ layout: blog
   <noscript>목록을 보려면 JavaScript를 켜 주세요.</noscript>
 </section>
 <link rel="stylesheet" href="{{ '/assets/new-table/new-table.css' | relative_url }}?v=trail-2">
-<link rel="stylesheet" href="{{ '/assets/new-table/visit-town.css' | relative_url }}?v=trail-2">
-<link rel="stylesheet" href="{{ '/assets/new-table/village.css' | relative_url }}?v=trail-3">
-<script defer src="{{ '/assets/new-table/village.js' | relative_url }}?v=trail-3"></script>
+<link rel="stylesheet" href="{{ '/assets/new-table/visit-town.css' | relative_url }}?v=package-1">
+<link rel="stylesheet" href="{{ '/assets/new-table/village.css' | relative_url }}?v=package-1">
+<script defer src="{{ '/assets/new-table/village.js' | relative_url }}?v=package-1"></script>
 <link rel="stylesheet" href="{{ '/assets/new-table/village-interior.css' | relative_url }}?v=trail-3">
 <script defer src="{{ '/assets/new-table/village-interior.js' | relative_url }}?v=trail-3"></script>
-<script defer src="{{ '/assets/new-table/visit-town.js' | relative_url }}?v=trail-2"></script>
+<script defer src="{{ '/assets/new-table/visit-town.js' | relative_url }}?v=package-1"></script>
 <link rel="stylesheet" href="{{ '/assets/new-table/national-search.css' | relative_url }}?v=static-1">
 <link rel="stylesheet" href="{{ '/assets/new-table/restaurant-categories.css' | relative_url }}?v=1">
 <script defer src="{{ '/assets/new-table/restaurant-categories.js' | relative_url }}?v=1"></script>
 <script defer src="{{ '/assets/new-table/national-search.js' | relative_url }}?v=categories-1"></script>
-<script defer src="{{ '/assets/new-table/new-table.js' | relative_url }}?v=categories-1"></script>
+<link rel="stylesheet" href="{{ '/assets/new-table/title-screen.css' | relative_url }}?v=1">
+<script defer src="{{ '/assets/new-table/title-screen.js' | relative_url }}?v=1"></script>
+<script defer src="{{ '/assets/new-table/new-table.js' | relative_url }}?v=title-1"></script>
