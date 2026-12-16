@@ -13,6 +13,11 @@ on:
 
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
+    inputs:
+      retry_national:
+        description: Re-check official nationwide CSVs even if today's data was already cached
+        type: boolean
+        default: false
   schedule:
     - cron: '23 0 * * *' # 09:23 KST, subject to Actions queueing
 
@@ -60,13 +65,15 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .new-table-nationwide-cache
-          key: nt-nation-v2-${{ steps.national-date.outputs.value }}
+          key: nt-nation-v3-${{ steps.national-date.outputs.value }}${{ inputs.retry_national && format('-{0}', github.run_id) || '' }}
           restore-keys: |
+            nt-nation-v3-
             nt-nation-v2-
             nt-nation-v1-
       - name: Refresh nationwide restaurant index
         env:
           NEW_TABLE_DATA_GO_KR_KEY: ${{ secrets.NEW_TABLE_DATA_GO_KR_KEY }}
+          NEW_TABLE_FORCE_NATIONAL: ${{ (inputs.retry_national || github.event_name == 'schedule') && 'true' || 'false' }}
         run: python3 tools/collect-national-restaurants.py
       - name: Upload artifact
         # Automatically uploads an artifact from the './_site' directory by default

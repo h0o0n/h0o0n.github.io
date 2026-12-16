@@ -103,3 +103,9 @@ This work is published under [MIT](https://github.com/cotes2020/jekyll-theme-chi
 
 [jb]: https://www.jetbrains.com/?from=jekyll-theme-chirpy
 [cn-donation]: https://cotes2020.github.io/sponsor/
+
+## Nationwide restaurant data
+
+The daily Pages build first requests the [Ministry of the Interior's nationwide restaurant CSV](https://www.data.go.kr/data/15096283/standard.do). If the whole file cannot be read or validated, it requests all 17 provincial CSV exports from the same provider. The compiler keeps only operating general restaurants and writes public name, business address, permit date and category into one JSON file per district. It enables **전체 기간** only after all provinces pass the coverage floor. If both sources fail, the last verified full index is retained; without one, the recent search remains available and is clearly labeled.
+
+Run `python3 tools/collect-national-restaurants.py --verify-bulk` to test both official download paths without deploying or using the API key. If the official archive can be downloaded manually, use `--bulk-file /path/to/official.csv` (CSV ZIP also accepted) to validate and generate a local Pages index. Never commit the raw archive. In Actions, rerun **Deploy Jekyll site to Pages** with `retry_national` checked to retry before the next daily refresh.
