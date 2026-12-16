@@ -11,6 +11,14 @@
     ["서울","서울특별시"],["부산","부산광역시"],["대구","대구광역시"],["인천","인천광역시"],
     ["광주","광주광역시"],["대전","대전광역시"],["울산","울산광역시"],["세종","세종특별자치시"]
   ];
+  // These fictional storefronts preview the interface only while the public journal is empty.
+  const samples = [
+    ["성남시","별빛 카츠집","바삭한 첫 한입","얇은 튀김옷에 부드러운 등심. 소금만 살짝 찍어 먹는 장면을 가정한 샘플이에요."],
+    ["서울특별시","달무리 국수점","따끈하고 맑은 국물","비 오는 날 들른 작은 국숫집을 상상해서 쓴 샘플이에요."],
+    ["부산광역시","파도 앞 식당","노을이 어울리는 한 끼","창가로 바다가 보이는 가상의 식당이에요."]
+  ].map(([address,name,note,body]) => ({
+    address,name,note,body,searchKey:(name+address).replace(/\s+/g,""),sample:true
+  }));
   let city = "", openedBy = null, limit = 18, displayed = [], signature = "";
   function cityFrom(address) {
     const parts = address.normalize("NFC").trim().split(/\s+/);
@@ -59,17 +67,19 @@
   [1,0,2].forEach(i => art(byId("nt-town-scenery"),i,true));
   const areaFor = place => cityFrom(place.address) || "기타 지역";
   function render(reviews, query, status, edit) {
+    const demo = status === "ready" && reviews.length === 0;
+    const entries = demo ? samples : reviews;
     const areas = new Map();
-    for (const place of reviews) {
+    for (const place of entries) {
       const area = areaFor(place);
       areas.set(area,(areas.get(area) || 0) + 1);
     }
     if (city && !areas.has(city)) city = "";
-    const nextSignature = JSON.stringify([status,[...areas],reviews.map(p => [p.name,p.address,p.visitedOn]),query,city]);
+    const nextSignature = JSON.stringify([status,demo,[...areas],entries.map(p => [p.name,p.address,p.visitedOn]),query,city]);
     if (nextSignature !== signature) { limit = 18; signature = nextSignature; }
     const focusKey = cities.contains(document.activeElement) ? document.activeElement.dataset.city : undefined;
     const names = [...areas.keys()].sort((a,b) => a.localeCompare(b,"ko"));
-    const all = [["","전체 도시",reviews.length], ...names.map(name => [name,name,areas.get(name)])];
+    const all = [["","전체 도시",entries.length], ...names.map(name => [name,name,areas.get(name)])];
     cities.replaceChildren();
     for (const [value,label,count] of all) {
       const node = button(cities,label,"nt-town-city");
@@ -83,8 +93,10 @@
     }
     if (focusKey !== undefined) [...cities.children].find(b=>b.dataset.city===focusKey)?.focus({preventScroll:true});
     byId("nt-town-title").textContent = city ? city + " 맛집 골목" : "맛집 골목";
-    byId("nt-town-score").textContent = names.length + " 도시 · " + reviews.length + " 방문";
-    displayed = reviews.filter(p => (!city || areaFor(p) === city) && (!query || p.searchKey.includes(query)));
+    byId("nt-town-score").textContent = demo
+      ? "샘플 · " + names.length + " 도시"
+      : names.length + " 도시 · " + reviews.length + " 방문";
+    displayed = entries.filter(p => (!city || areaFor(p) === city) && (!query || p.searchKey.includes(query)));
     street.replaceChildren();
     displayed.slice(0,limit).forEach(place => {
       const cell = add(street,"li","","nt-town-lot");
@@ -93,7 +105,7 @@
       const picture = add(door,"div","","nt-town-store");
       art(picture,Array.from(place.name).reduce((sum,c)=>sum+c.codePointAt(0),0));
       const label = add(door,"span","","nt-town-sign");
-      add(label,"span",areaFor(place),"nt-town-area");
+      add(label,"span",areaFor(place) + (place.sample ? " · 샘플" : ""),"nt-town-area");
       add(label,"strong",place.name);
       door.onclick = () => open(place,door,edit);
     });
@@ -101,7 +113,7 @@
     street.hidden = !displayed.length;
     const note = status === "loading" ? "방문 기록을 불러오는 중…" :
       status === "failed" ? "방문 기록을 불러오지 못했어요." :
-      reviews.length ? "이 골목엔 검색 결과가 없어요." : "아직 불이 켜진 가게가 없어요.";
+      entries.length ? "이 골목엔 검색 결과가 없어요." : "아직 불이 켜진 가게가 없어요.";
     byId("nt-town-empty-label").textContent = note;
     more.hidden = displayed.length <= limit;
     more.onclick = () => {
@@ -127,20 +139,25 @@
       photo.onerror = () => { photo.remove(); art(cover,2); };
     } else art(cover,2);
     const body = add(panel,"div","","nt-town-talk");
-    add(body,"p","✦  " + areaFor(place) + "  /  방문 기록","nt-town-kicker");
+    add(body,"p","✦  " + areaFor(place) + (place.sample ? "  /  샘플 후기" : "  /  방문 기록"),"nt-town-kicker");
     const heading = add(body,"h2",place.name);
     heading.id = "nt-town-review-title";
-    add(body,"time",place.visitedOn).dateTime = place.visitedOn;
-    add(body,"p",place.address,"nt-town-address");
+    if (place.sample) add(body,"p","실제 방문 기록이 아닌 가상의 가게예요.","nt-town-address");
+    else {
+      add(body,"time",place.visitedOn).dateTime = place.visitedOn;
+      add(body,"p",place.address,"nt-town-address");
+    }
     if (place.note) add(body,"p",place.note,"nt-town-line");
     if (place.body) add(body,"p",place.body,"nt-town-story");
-    const actions = add(body,"div","","nt-town-actions");
-    const link = add(actions,"a","네이버 원문 보기 ↗","nt-town-link");
-    link.href = place.url;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    if (edit && byId("nt-review-mode").getAttribute("aria-pressed") === "true") {
-      button(actions,"후기 수정","nt-town-edit").onclick = () => { dialog.close(); openedBy = null; edit(place); };
+    if (!place.sample) {
+      const actions = add(body,"div","","nt-town-actions");
+      const link = add(actions,"a","네이버 원문 보기 ↗","nt-town-link");
+      link.href = place.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      if (edit && byId("nt-review-mode").getAttribute("aria-pressed") === "true") {
+        button(actions,"후기 수정","nt-town-edit").onclick = () => { dialog.close(); openedBy = null; edit(place); };
+      }
     }
     dialog.showModal();
     close.focus();
