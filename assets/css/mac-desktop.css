@@ -136,3 +136,8 @@ button{cursor:pointer} a{color:inherit;text-decoration:none} button:focus-visibl
 
 .mac-menu .mac-small-reset { display: none; }
 @media (max-width:740px) { .mac-menu .mac-small-reset { display: block; } }
+
+/* The system mark inherits the menu's ink in both appearances. */
+#mac-active-name:empty{display:none}
+.mac-menu .mac-brand{display:flex;align-items:center;justify-content:center;min-width:31px}
+.mac-apple-mark{display:block;width:17px;height:19px;flex:none}

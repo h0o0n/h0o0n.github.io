@@ -45,7 +45,7 @@
   function refresh() {
     const front = [...windows.values()].filter(w => !w.node.hidden).sort((a,b) => b.z-a.z)[0];
     active = front?.node.dataset.window ?? null;
-    activeName.textContent = front?.node.dataset.name ?? 'Finder';
+    activeName.textContent = front?.node.dataset.name ?? '';
     windows.forEach((w,k) => w.node.classList.toggle('is-active', k === active));
     dock.querySelectorAll('[data-dock]').forEach(link => {
       const state = windows.get(link.dataset.dock);

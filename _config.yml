@@ -21,7 +21,7 @@ timezone: Asia/Shanghai
 
 title: h0o0n # the main title
 
-tagline: Blog Start # it will display as the sub-title
+tagline: ''
 
 description: >-                        # used by seo meta and the atom feed
   A minimal, responsive, and powerful Jekyll theme for presenting professional writing.
