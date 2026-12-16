@@ -1,0 +1,13 @@
+.mac-embedded-page{
+color-scheme:light;font-family:var(--mac-font);background:var(--mac-panel);color:var(--mac-text);
+--main-bg:var(--mac-panel);--text-color:var(--mac-text);--heading-color:var(--mac-text);
+--text-muted-color:var(--mac-muted);--link-color:var(--mac-blue);--main-border-color:var(--mac-border);
+--card-bg:var(--mac-white);--code-bg:var(--mac-canvas)
+}
+.mac-embedded-page body,.mac-embedded-page #main{background:var(--mac-panel);color:var(--mac-text);font-family:var(--mac-font)}
+.mac-embedded-page .post{margin-inline:auto;max-width:80ch;background:var(--mac-panel);padding-top:clamp(16px,3.5vw,32px)}
+.mac-embedded-page .post .post-content{color:var(--mac-text);line-height:1.72}
+.mac-embedded-page .post h1{letter-spacing:-.045em}
+.mac-embedded-page .post h1,.mac-embedded-page .post h2,.mac-embedded-page .post h3{color:var(--mac-text)}
+.mac-embedded-page .post a{color:var(--mac-blue)}
+.mac-embedded-page .post pre,.mac-embedded-page .post .highlight{background:var(--mac-canvas);color:var(--mac-text);border-radius:var(--mac-control);border-color:var(--mac-border)}

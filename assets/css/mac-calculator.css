@@ -1,0 +1,37 @@
+:root{
+color-scheme:light;--ink:var(--mac-text,#202c40);--muted:var(--mac-muted,#4c5d74);--line:var(--mac-border,#d9e2ef);--surface:var(--mac-canvas,#f2f5fa);
+--plan-a:#14645b;--plan-b:#2d50a5;font-family:var(--mac-font,system-ui,sans-serif);background:var(--surface)
+}
+main{max-width:820px;padding:clamp(14px,4vw,34px) clamp(12px,4vw,32px) 30px}
+.wizard,.results{background:var(--mac-panel,#fbfcfe);border:1px solid var(--line);border-radius:15px;padding:clamp(15px,4vw,31px);box-shadow:var(--mac-soft-shadow)}
+.wizard{--current:var(--mac-blue,#1462b9)}
+#step-progress{border-bottom:1px solid var(--line);padding-bottom:13px;margin-bottom:21px}
+#step-count{font-weight:750}
+progress{appearance:none;accent-color:var(--mac-blue-button,#126cce);color:var(--mac-blue-button,#126cce);background:#dfe7f2;border:0;border-radius:99px;overflow:hidden;height:5px}
+progress::-webkit-progress-bar{background:#dfe7f2}
+progress::-webkit-progress-value{background:var(--mac-blue-button,#126cce)}
+progress::-moz-progress-bar{background:var(--mac-blue-button,#126cce)}
+.phase-track{gap:4px 8px;margin-top:10px;line-height:1.25}
+.phase-track li{border-radius:6px;padding:5px 7px}
+.phase-track [aria-current="step"]{background:var(--mac-blue-fill,#e2eefc);color:var(--mac-blue,#1462b9);text-decoration:none}
+.question h2{letter-spacing:-.04em;margin-bottom:clamp(13px,3vw,21px)}
+input,select,.question .number-field input{border-color:var(--line);border-radius:var(--mac-control,9px);background:var(--mac-white,#fff)}
+.question .number-field input:focus{border-color:var(--mac-focus,#096ad2)}
+:where(input,select,button,summary):focus-visible{outline-color:var(--mac-focus,#096ad2)}
+button{border-radius:var(--mac-control,9px);background:var(--mac-blue-button,#126cce)}
+button.secondary,.tab{border-color:var(--line);background:var(--mac-white,#fff)}
+button.secondary:hover,.tab:hover{background:var(--surface)}
+.quick-periods{gap:6px;margin-top:11px}
+.quick-periods button{border-radius:7px;padding:7px 11px}
+.quick-periods button[aria-pressed="true"],.tabs [aria-pressed="true"]{background:var(--mac-blue-fill,#e2eefc);color:var(--mac-blue,#1462b9);border-color:#bfd8f4}
+.wizard-actions #next{background:var(--mac-blue-button,#126cce);color:#fff}
+.wizard-actions [aria-label="이전"],.wizard-actions [aria-label="다음"]{border-radius:11px}
+.wizard-actions [aria-label="다음"]:hover{background:#0c5daf}
+.phase-change{border-color:#a9c6e7;padding-left:10px}
+.results .difference-summary{background:var(--mac-blue-fill,#e2eefc);border-radius:10px;padding:11px 13px}
+.tiles{gap:9px}
+.tile:first-child{background:#eaf5f3;border-color:#d7eae6}
+.tile+.tile{background:#edf2fd;border-color:#dce5f7}
+.track,.fill{border-radius:100px}
+.tablewrap{border-radius:9px}
+.monthly-panel{border-color:var(--line)}

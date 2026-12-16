@@ -1,0 +1,6 @@
+:root{
+--mac-font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+--mac-panel:#fbfcfe;--mac-white:#fff;--mac-canvas:#f2f5fa;--mac-toolbar:#edf0f6;--mac-sidebar:#e9eef7;--mac-border:#d9e2ef;
+--mac-text:#202c40;--mac-muted:#4c5d74;--mac-blue:#1462b9;--mac-blue-fill:#e2eefc;--mac-blue-button:#126cce;--mac-focus:#096ad2;
+--mac-radius:12px;--mac-control:9px;--mac-soft-shadow:0 2px 6px #243b5710,0 11px 34px #28415f0b
+}

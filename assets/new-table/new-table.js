@@ -34,11 +34,24 @@
     for (const place of filtered) {
       const card = add(body, "li", "");
       card.className = "nt-card";
-      add(card, "strong", place.name);
-      add(card, "p",  "인허가 " + place.permitDate);
-      if (place.address) add(card, "p", place.address);
-      if (place.openDate) add(card, "p", "확인된 오픈일 " + place.openDate);
-      const link = add(card, "a", "네이버 지도에서 검색");
+      add(card, "span", "").className = "nt-pin";
+      card.firstChild.setAttribute("aria-hidden", "true");
+      const details = add(card, "div", "");
+      details.className = "nt-info";
+      add(details, "strong", place.name).className = "nt-name";
+      if (place.address) add(details, "p", place.address).className = "nt-address";
+      if (place.openDate) add(details, "p", "확인된 오픈일 " + place.openDate).className = "nt-date";
+      const actions = add(card, "div", "");
+      actions.className = "nt-actions";
+      const permit = add(actions, "time", place.permitDate);
+      permit.className = "nt-date";
+      permit.dateTime = place.permitDate;
+      permit.title = "인허가일 " + place.permitDate;
+      const link = add(actions, "a", "지도 ↗");
+      link.className = "nt-map";
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.setAttribute("aria-label", place.name + " 네이버 지도에서 검색 (새 탭)");
       link.href = "https://map.naver.com/p/search/" + encodeURIComponent(place.name + " " + (place.address || "분당구"));
     }
     list.replaceChildren(body);

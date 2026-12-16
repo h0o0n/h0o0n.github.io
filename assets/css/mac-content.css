@@ -1,0 +1,10 @@
+.mac-content-page{
+--canvas:var(--mac-panel);--ink:var(--mac-text);--muted:var(--mac-muted);--line:var(--mac-border);--accent:var(--mac-blue);
+--tool:var(--mac-toolbar);--tool-hover:var(--mac-blue-fill);
+color-scheme:light;color:var(--ink);background:var(--canvas);font-family:var(--mac-font)
+}
+.mac-content-page .site-header{background:var(--mac-toolbar)}
+.mac-content-page .site-header nav a{min-height:44px;display:inline-flex;align-items:center;font-size:13px}
+.mac-content-page .page-title{font-size:clamp(21px,4vw,29px);letter-spacing:-.055em;margin-bottom:13px}
+.mac-content-page .site-main{padding-top:clamp(15px,4vw,29px)}
+.mac-content-page #phone-cost-calculator{background:var(--mac-canvas);border-radius:12px}
