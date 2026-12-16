@@ -129,6 +129,12 @@
     if(!ctx)return;
     const layer=document.createElement("canvas");layer.width=320;layer.height=172;
     const g=layer.getContext("2d");if(!g)return;fixed(g,p);
+    window.newTableDusk?.tone(g,[
+      [48,32,42,44,.73,true],[269,33,44,42,.8,true],
+      [95,38,61,72,1,false],[226,38,60,72,.96,false],
+      [160,76,102,55,.82,false],[68,117,53,44,.63,false],
+      [251,118,53,44,.60,false],[161,139,47,40,.38,false]
+    ],{inside:true});
     const motion=matchMedia("(prefers-reduced-motion: reduce)").matches, t0=performance.now();
     function draw(t) {
       const dialog=parent.closest("dialog");

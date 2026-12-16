@@ -170,6 +170,7 @@
   }
   function render() {
     const query = normalize(search.value), onReviews = view === "reviews";
+    root.dataset.surface = view;
     const national = byId("nt-national"), onNational = Boolean(national && view === "nationwide");
     if(national) national.hidden = !onNational;
     search.closest("label").hidden = onNational;
