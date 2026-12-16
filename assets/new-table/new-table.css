@@ -1,37 +1,32 @@
-#new-table .nt-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .75rem 1rem;
-  margin: 1.25rem 0;
+#new-table{margin:0 auto;max-width:900px}
+#new-table .nt-controls{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;padding:10px 12px;margin-bottom:10px;background:var(--mac-toolbar,#edf0f6);border:1px solid var(--mac-border,#d9e2ef);border-radius:12px}
+#new-table .nt-search{display:grid;grid-template-columns:16px minmax(0,1fr);align-items:center;gap:7px;background:var(--mac-white,#fff);border:1px solid var(--mac-border,#d9e2ef);border-radius:8px;padding:0 9px;min-height:35px;flex:1 1 235px;max-width:405px;color:var(--mac-muted,#4c5d74)}
+#new-table .nt-search svg{width:15px;height:15px}
+#new-table .nt-search input{min-width:0;width:100%;margin:0;padding:6px 0;border:0;background:transparent;color:var(--mac-text,#202c40);font:15px/1.3 var(--mac-font,system-ui,sans-serif)}
+#new-table .nt-search:focus-within{outline:2px solid var(--mac-focus,#096ad2);outline-offset:1px}
+#new-table .nt-search input:focus{outline:none}
+#new-table .nt-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#new-table #nt-status{margin:0;font-size:11px;font-weight:600;color:var(--mac-muted,#4c5d74)}
+#new-table #nt-list{margin:0;padding:0;list-style:none}
+#new-table #nt-list:not(:empty){border:1px solid var(--mac-border,#d9e2ef);border-radius:11px;overflow:hidden;background:var(--mac-white,#fff)}
+#new-table .nt-card{display:grid;grid-template-columns:29px minmax(0,1fr) max-content;gap:9px;align-items:center;padding:9px 11px;margin:0;min-height:61px}
+#new-table .nt-card+.nt-card{border-top:1px solid var(--mac-border,#d9e2ef)}
+#new-table .nt-card:nth-child(even){background:var(--mac-canvas,#f2f5fa)}
+#new-table .nt-pin{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;color:var(--mac-blue,#1462b9);background:var(--mac-blue-fill,#e2eefc)}
+#new-table .nt-pin::before{content:"";width:11px;height:11px;border:1.4px solid currentColor;border-radius:7px 7px 7px 0;transform:rotate(-45deg)}
+#new-table .nt-info{display:grid;gap:3px}
+#new-table .nt-name{color:var(--mac-text,#202c40);font-size:14px;letter-spacing:-.025em;overflow-wrap:anywhere}
+#new-table .nt-address,#new-table .nt-date{margin:0;font-size:11px;color:var(--mac-muted,#4c5d74);line-height:1.45;overflow-wrap:anywhere}
+#new-table .nt-actions{display:grid;justify-items:end;gap:3px}
+#new-table .nt-date{white-space:nowrap;font-variant-numeric:tabular-nums}
+#new-table .nt-map{display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:4px 7px;border:1px solid var(--mac-border,#d9e2ef);border-radius:6px;background:var(--mac-white,#fff);color:var(--mac-blue,#1462b9);font-size:11px;white-space:nowrap;text-decoration:none}
+#new-table .nt-map:hover{background:var(--mac-blue-fill,#e2eefc)}
+#new-table .nt-map:focus-visible{outline:2px solid var(--mac-focus,#096ad2);outline-offset:1px}
+#new-table .nt-footnote{margin:12px 0 0;color:var(--mac-muted,#4c5d74);font-size:11px;line-height:1.55}
+#new-table .nt-footnote a{color:var(--mac-blue,#1462b9)}
+@media(max-width:440px){
+#new-table .nt-card{grid-template-columns:23px minmax(0,1fr) max-content;gap:6px;padding:8px 7px}
+#new-table .nt-pin{width:22px;height:22px}
+#new-table .nt-date,#new-table .nt-address{font-size:10px}
+#new-table .nt-map{min-height:32px}
 }
-#new-table label { display: grid; gap: .3rem; }
-#new-table input, #new-table select {
-  font: inherit;
-  background: transparent;
-  color: inherit;
-  border: 1px solid currentColor;
-  border-radius: .5rem;
-  padding: .45rem .55rem;
-  max-width: 100%;
-}
-#new-table option { color: #111; background: #fff; }
-#new-table input:focus-visible, #new-table select:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
-}
-#new-table #nt-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  gap: .8rem;
-}
-#new-table .nt-card {
-  border: 1px solid var(--main-border-color, #aaa);
-  border-radius: .65rem;
-  margin: 0;
-  padding: .8rem 1rem;
-  overflow-wrap: anywhere;
-}
-#new-table .nt-card p { margin: .3rem 0; }
