@@ -1,8 +1,10 @@
 """Generate only public, Bundang permit fields in the already-built Pages site."""
 import datetime as dt
+import hashlib
 import json
 import os
 import re
+import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -12,9 +14,14 @@ from urllib.request import Request, urlopen
 API = "https://apis.data.go.kr/1741000"
 SNAPSHOT = "https://h0o0n.github.io/assets/new-table/places.json"
 OUT = Path("_site/assets/new-table/places.json")
+ARCHIVE_URL = SNAPSHOT.replace("/places.json", "/all-places.json")
+ARCHIVE_OUT = OUT.with_name("all-places.json")
 REGION = re.compile(r"성남시\s+분당구(?:\s|$)")
-SOURCES = (("general_restaurants", "restaurant"),)
+SOURCE = "general_restaurants"
 PAGE_SIZE = 100
+MAX_ARCHIVE_PAGES = 300
+MAX_ARCHIVE_SECONDS = 240
+SNAPSHOT_LIMIT = 20_000_000
 
 
 class SourceError(ValueError):
@@ -102,7 +109,7 @@ def unpack(payload):
     return count, items
 
 
-def normalize(item, kind, start, today):
+def normalize(item, start, today):
     def val(field):
         return str(item.get(field) or "").strip()
     if val("SALS_STTS_CD").zfill(2) != "01":
@@ -115,58 +122,80 @@ def normalize(item, kind, start, today):
         issued = dt.date.fromisoformat(val("LCPMT_YMD"))
     except ValueError:
         return None
-    if start <= issued <= today:
-        return dict(name=name, address=address, kind=kind, permitDate=issued.isoformat())
+    if (start is None or start <= issued) and issued <= today:
+        return dict(name=name, address=address, kind="restaurant", permitDate=issued.isoformat())
     return None
 
 
-def collect(today, key, sources=SOURCES):
-    start = today - dt.timedelta(days=29)
-    datearg = lambda day: day.strftime("%Y%m%d")
-    places = {}
-    for source, kind in sources:
-        for page in range(1, 21):
-            query = urlencode({
-                "serviceKey": unquote(key),
-                "pageNo": page,
-                "numOfRows": PAGE_SIZE,
-                "returnType": "json",
-                "cond[LCPMT_YMD::GTE]": datearg(start),
-                "cond[LCPMT_YMD::LT]": datearg(today + dt.timedelta(days=1)),
-                "cond[SALS_STTS_CD::EQ]": "01",
-                "cond[ROAD_NM_ADDR::LIKE]": "성남시 분당구",
-            })
-            try:
-                total, rows = unpack(download(f"{API}/{source}/info?{query}", 3_000_000, allow_xml=True))
-            except SourceError as detail:
-                raise SourceError(f"{source}: {detail}") from None
-            except (ValueError, KeyError, TypeError, AttributeError):
-                raise SourceError(f"{source}: unrecognized JSON schema") from None
-            if not rows and total > (page - 1) * PAGE_SIZE:
-                raise ValueError("incomplete results")
-            for row in rows:
-                place = normalize(row, kind, start, today)
-                if place:
-                    identity = (place["name"], place["address"], place["kind"], place["permitDate"])
-                    places[identity] = place
-            if total <= page * PAGE_SIZE:
-                break
-        else:
-            raise ValueError("pagination safety limit exceeded")
-    ordered = sorted(places.values(), key=lambda p: (p["permitDate"], p["kind"], p["name"]), reverse=True)
-    return dict(updatedAt=today.isoformat(), places=ordered)
+def fetch_page(query):
+    for attempt in range(2):
+        try:
+            payload = download(f"{API}/{SOURCE}/info?{urlencode(query)}", 3_000_000, allow_xml=True)
+            return unpack(payload)
+        except SourceError as detail:
+            if not attempt and (str(detail).startswith(("HTTP 429", "HTTP 5", "network timeout"))):
+                time.sleep(2)
+                continue
+            raise
+        except (ValueError, KeyError, TypeError, AttributeError):
+            raise SourceError("unrecognized API response") from None
 
 
-def write(data):
-    temporary = OUT.with_suffix(".tmp")
-    temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    temporary.replace(OUT)
+def collect(today, key, full=False):
+    start = None if full else today - dt.timedelta(days=29)
+    query = {
+        "serviceKey": unquote(key), "numOfRows": PAGE_SIZE, "returnType": "json",
+        "cond[SALS_STTS_CD::EQ]": "01", "cond[ROAD_NM_ADDR::LIKE]": "성남시 분당구",
+    }
+    if start is not None:
+        query["cond[LCPMT_YMD::GTE]"] = start.strftime("%Y%m%d")
+        query["cond[LCPMT_YMD::LT]"] = (today + dt.timedelta(days=1)).strftime("%Y%m%d")
+    limit = MAX_ARCHIVE_PAGES if full else 20
+    deadline = time.monotonic() + (MAX_ARCHIVE_SECONDS if full else 55)
+    places, page_signatures = {}, set()
+    expected_total = None
+    for page in range(1, limit + 1):
+        if time.monotonic() > deadline:
+            raise SourceError("refresh time limit reached")
+        total, rows = fetch_page({**query, "pageNo": page})
+        if expected_total is None:
+            expected_total = total
+        if total != expected_total or total > limit * PAGE_SIZE:
+            raise SourceError("pagination total changed or exceeded safety limit")
+        if len(rows) != min(PAGE_SIZE, max(0, total - (page - 1) * PAGE_SIZE)):
+            raise SourceError("incomplete results page")
+        if rows:
+            signature = hashlib.sha256(json.dumps(rows, sort_keys=True, ensure_ascii=False).encode()).digest()
+            if signature in page_signatures:
+                raise SourceError("duplicate upstream page")
+            page_signatures.add(signature)
+        for row in rows:
+            place = normalize(row, start, today)
+            if place:
+                ident = (place["name"], place["address"], place["permitDate"])
+                places[ident] = place
+        if total <= page * PAGE_SIZE:
+            break
+    else:
+        raise SourceError("pagination safety limit exceeded")
+    if total > 0 and not places:
+        raise SourceError("no valid Bundang listings in nonempty response")
+    ordered = sorted(places.values(), key=lambda p: (p["permitDate"], p["name"]), reverse=True)
+    return dict(updatedAt=today.isoformat(), scope="all" if full else "recent", places=ordered)
 
 
-def prior_snapshot(today):
-    data = download(SNAPSHOT, 1_500_000)
+def write(path, data):
+    temporary = path.with_suffix(".tmp")
+    temporary.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    temporary.replace(path)
+
+
+def read_snapshot(url, today, full=False):
+    data = download(url, SNAPSHOT_LIMIT)
     if not isinstance(data, dict) or not isinstance(data.get("places"), list):
         raise ValueError("invalid snapshot")
+    if full and data.get("scope") != "all":
+        raise ValueError("not a complete-period snapshot")
     updated = dt.date.fromisoformat(data.get("updatedAt") or "")
     if updated > today:
         raise ValueError("future snapshot")
@@ -180,47 +209,67 @@ def prior_snapshot(today):
         if not isinstance(name, str) or not name.strip() or not isinstance(address, str) or not REGION.search(address):
             raise ValueError("invalid saved listing")
         permit = dt.date.fromisoformat(place.get("permitDate") or "")
-        if today - dt.timedelta(days=29) <= permit <= today:
-            places.append(dict(name=name, address=address, kind=place["kind"], permitDate=permit.isoformat()))
-    return dict(updatedAt=updated.isoformat(), places=places)
+        if permit <= today:
+            places.append(dict(name=name, address=address, kind="restaurant", permitDate=permit.isoformat()))
+    return dict(updatedAt=updated.isoformat(), scope="all" if full else "recent", places=places)
+
+
+def as_recent(snapshot, today):
+    start = today - dt.timedelta(days=29)
+    return dict(updatedAt=snapshot["updatedAt"], scope="recent",
+                places=[p for p in snapshot["places"] if start <= dt.date.fromisoformat(p["permitDate"]) <= today])
 
 
 def main():
     today = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date()
     key = os.environ.get("NEW_TABLE_DATA_GO_KR_KEY", "").strip()
     errors = (OSError, URLError, ValueError, KeyError, TypeError, AttributeError)
+    try:
+        archive = read_snapshot(ARCHIVE_URL, today, full=True)
+    except errors:
+        archive = None
+    fresh_archive = None
+    if archive and archive["updatedAt"] == today.isoformat():
+        fresh_archive = archive
+        print("New Table archive: reusing today's complete-period snapshot.")
+    elif key:
+        try:
+            fresh_archive = collect(today, key, full=True)
+        except SourceError as detail:
+            print(f"::warning::New Table archive refresh failed ({detail}).")
+        except errors:
+            print("::warning::New Table archive refresh failed (collection error).")
+    if fresh_archive:
+        write(ARCHIVE_OUT, fresh_archive)
+        recent = as_recent(fresh_archive, today)
+        write(OUT, recent)
+        print(f"New Table archive: {len(fresh_archive['places'])} all-period listings; {len(recent['places'])} recent.")
+        return
+
+    if archive:
+        write(ARCHIVE_OUT, archive)
+        print("New Table archive: retained the last complete-period snapshot.")
     if key:
-        available, missing, places = [], [], []
-        for source, kind in SOURCES:
-            try:
-                data = collect(today, key, ((source, kind),))
-                places.extend(data["places"])
-                available.append(kind)
-            except SourceError as detail:
-                missing.append(kind)
-                print(f"::warning::New Table source failed ({detail}).")
-            except errors:
-                missing.append(kind)
-                print(f"::warning::New Table source failed ({source}: collection error).")
-        if available:
-            if missing:
-                try:
-                    previous = prior_snapshot(today)
-                    places.extend(p for p in previous["places"] if p["kind"] in missing)
-                except errors:
-                    pass
-            write(dict(updatedAt=today.isoformat(), places=places, unavailableSources=missing))
-            print(f"New Table: published {len(places)} public listings; {len(available)}/{len(SOURCES)} sources refreshed.")
+        try:
+            recent = collect(today, key)
+            write(OUT, recent)
+            print(f"New Table recent: {len(recent['places'])} listings.")
             return
+        except SourceError as detail:
+            print(f"::warning::New Table recent refresh failed ({detail}).")
+        except errors:
+            print("::warning::New Table recent refresh failed (collection error).")
     else:
         print("::notice::NEW_TABLE_DATA_GO_KR_KEY is not configured.")
     try:
-        snapshot = prior_snapshot(today)
-        snapshot["unavailableSources"] = [kind for _, kind in SOURCES]
-        write(snapshot)
-        print("New Table: retained the last published snapshot.")
+        prior = read_snapshot(SNAPSHOT, today)
     except errors:
-        print("::notice::No valid previous snapshot; using the checked-in empty state.")
+        prior = archive
+    if prior:
+        fallback = as_recent(prior, today)
+        fallback["unavailableSources"] = ["restaurant"]
+        write(OUT, fallback)
+        print("New Table recent: retained the last published snapshot.")
 
 
 if __name__ == "__main__":

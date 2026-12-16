@@ -6,7 +6,7 @@ permalink: /new-table/
 layout: blog
 ---
 
-<section id="new-table" data-source="{{ '/assets/new-table/places.json' | relative_url }}">
+<section id="new-table" data-source="{{ '/assets/new-table/places.json' | relative_url }}" data-archive="{{ '/assets/new-table/all-places.json' | relative_url }}">
   <div class="nt-controls">
     <label class="nt-search">
       <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="4.8" stroke="currentColor" stroke-width="1.6"/><path d="m12 12 4.4 4.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
@@ -15,7 +15,8 @@ layout: blog
     <p id="nt-status" role="status" aria-live="polite"></p>
   </div>
   <ul id="nt-list"></ul>
-  <p class="nt-footnote">분당 일반음식점 · 최근 30일 인허가 기준 (실제 오픈일 아님) · <a href="https://www.data.go.kr/data/15154916/openapi.do">출처</a></p>
+  <button type="button" id="nt-more" class="nt-more" hidden>더 보기</button>
+  <p class="nt-footnote">분당 일반음식점 · 인허가일 기준 (실제 오픈일 아님) · <a href="https://www.data.go.kr/data/15154916/openapi.do">출처</a></p>
   <noscript>목록을 보려면 JavaScript를 켜 주세요.</noscript>
 </section>
 <link rel="stylesheet" href="{{ '/assets/new-table/new-table.css' | relative_url }}">
