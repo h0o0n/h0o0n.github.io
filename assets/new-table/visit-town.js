@@ -131,20 +131,23 @@
     if (!dialog.showModal) return;
     openedBy = trigger;
     panel.replaceChildren();
+    const interior = window.newTableInterior;
+    dialog.classList.toggle("nt-room-dialog",Boolean(interior));
     const cover = add(panel,"div","","nt-town-cover");
     const close = button(cover,"×","nt-town-close");
     close.setAttribute("aria-label","후기 닫기");
     close.onclick = () => dialog.close();
-    if (place.photo) {
-      const photo = add(cover,"img","","nt-town-photo");
-      photo.alt = place.name + " 방문 사진";
-      photo.src = place.photo;
-      photo.referrerPolicy = "no-referrer";
-      photo.onerror = () => { photo.remove(); art(cover,2); };
+    close.title = "골목으로 나가기";
+    if (interior) {
+      add(cover,"span","⌂  " + areaFor(place) + " / 가게 안","nt-room-label");
+      interior.mount(cover,place);
     } else art(cover,2);
     const body = add(panel,"div","","nt-town-talk");
-    add(body,"p","✦  " + areaFor(place) + (place.sample ? "  /  샘플 후기" : "  /  방문 기록"),"nt-town-kicker");
-    const heading = add(body,"h2",place.name);
+    const intro = add(body,"div","","nt-room-intro");
+    if (interior) interior.portrait(intro,place);
+    const identity = add(intro,"div","","nt-room-identity");
+    add(identity,"p",place.sample ? "샘플 후기" : "방문 수첩","nt-town-kicker");
+    const heading = add(identity,"h2",place.name);
     heading.id = "nt-town-review-title";
     if (place.sample) add(body,"p","실제 방문 기록이 아닌 가상의 가게예요.","nt-town-address");
     else {
@@ -153,6 +156,16 @@
     }
     if (place.note) add(body,"p",place.note,"nt-town-line");
     if (place.body) add(body,"p",place.body,"nt-town-story");
+    if (place.photo) {
+      const album = add(body,"details","","nt-room-album");
+      add(album,"summary","방문 사진 보기");
+      const photo=add(album,"img","","nt-room-photo");
+      photo.alt=place.name+" 방문 사진";
+      photo.src=place.photo;
+      photo.loading="lazy";
+      photo.referrerPolicy="no-referrer";
+      photo.onerror=()=>{photo.remove();album.hidden=true;};
+    }
     if (!place.sample) {
       const actions = add(body,"div","","nt-town-actions");
       const link = add(actions,"a","네이버 원문 보기 ↗","nt-town-link");

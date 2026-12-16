@@ -16,7 +16,15 @@
   const keys={ArrowUp:0,w:0,ArrowLeft:1,a:1,ArrowDown:2,s:2,ArrowRight:3,d:3};
   const keyNames={up:0,left:1,down:2,right:3};
   let entries=[], city="", token="", page=0, shops=[], onOpen, frame=0, walking=null, route=[], arrived=null;
-  let x=11,y=11,px=x*T+8,py=y*T+8,facing=2,tick=0;
+  let x=11,y=11,px=x*T+8,py=y*T+8,facing=2,tick=0, breeze=0, visible=false;
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;}).observe(canvas);
+    setInterval(()=>{
+      if (!visible || !token || document.hidden || motion.matches) return;
+      breeze=(breeze+1)%72;
+      if(!frame) paint();
+    },165);
+  }
   const fill=(g,color,a,b,w,h)=>{g.fillStyle=color;g.fillRect(a,b,w,h);};
   const noise=(a,b)=>((a*53+b*71+a*b*17)>>>0)%97;
   const lake=(a,b)=>a>=17 && a<=22 && b>=10 && b<=12 && !((a===17||a===22)&&b===12);
@@ -104,6 +112,22 @@
   function paint() {
     ctx.drawImage(back,0,0);
     const X=Math.round(px), Y=Math.round(py), f=walking?Math.floor(tick/2)%2:0;
+    const duck=305+Math.round(Math.sin(breeze*Math.PI/36)*16), bob=Math.floor(breeze/3)%2;
+    for(const [wx,wy,v] of [[280,170,1],[315,184,2],[339,173,3],[299,194,5]]) {
+      const shimmer=(breeze+v*3)%8;
+      if(shimmer<6)fill(ctx,"#bce1caa0",wx+shimmer,wy,4+shimmer,1);
+    }
+    fill(ctx,"#4a8680",duck-6,178+bob,15,2);
+    fill(ctx,"#e2d7a6",duck-4,175+bob,9,4);
+    fill(ctx,"#fff0be",duck+1,172+bob,5,5);
+    fill(ctx,"#ae744c",duck+6,175+bob,2,1);
+    fill(ctx,"#4f4a47",duck+4,173+bob,1,1);
+    for (const [fx,fy,i] of [[50,144,0],[121,167,1],[217,136,2]]) {
+      const t=(breeze+i*13)%24, a=fx+Math.round(Math.sin(t/4)*9);
+      const b=fy+Math.round(Math.cos(t/4)*4);
+      fill(ctx,i%2?"#f3d398":"#e9aa93",a,b,2,1);
+      if(t%2)fill(ctx,"#fff0bd",a+2,b-1,1,2);
+    }
     fill(ctx,"#85935d",X-5,Y-1,11,4);
     fill(ctx,"#544943",X-4,Y-4,3,f?4:3);fill(ctx,"#544943",X+2,Y-4,3,f?3:4);
     fill(ctx,"#655b73",X-5,Y-10,11,7);fill(ctx,"#9b84a0",X-4,Y-9,8,4);
@@ -204,7 +228,8 @@
       const x=positions[shown.length][i], node=document.createElement("button");
       node.type="button";node.className="nt-village-shop";node.dataset.villageShop="";
       node.style.left=(x+.5)/W*100+"%";node.style.top=7.02/H*100+"%";
-      node.textContent=place.name;node.setAttribute("aria-haspopup","dialog");
+      const name=document.createElement("span");name.textContent=place.name;node.append(name);
+      node.setAttribute("aria-haspopup","dialog");
       node.title=place.name;node.setAttribute("aria-label",place.name+(place.sample?" 샘플 후기":" 방문 후기"));
       doors.append(node);
       const s={place,x,node};node.onclick=()=>approach(s);return s;
