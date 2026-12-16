@@ -1,0 +1,97 @@
+:root{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:#20232b;background:#26416d;color-scheme:light;--menu-height:30px;--dock-area:91px}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;width:100%;min-height:100%;overflow:hidden}
+button,input{font:inherit} button,a,summary{-webkit-tap-highlight-color:transparent}
+button{cursor:pointer} a{color:inherit;text-decoration:none} button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid #0569d5;outline-offset:2px}
+[hidden]{display:none!important}
+.mac-page #mac-desktop{position:fixed;inset:0;isolation:isolate;overflow:hidden}
+.mac-wallpaper{position:absolute;inset:0;z-index:-1;background:#4a6195 url('../img/mac-coast.svg') center center/cover no-repeat}
+.mac-sr,.mac-skip:not(:focus){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.mac-skip:focus{z-index:10001;position:fixed;top:40px;left:12px;padding:6px 10px;background:white;color:#092156}
+.mac-menubar{position:absolute;z-index:9000;top:0;left:0;right:0;height:var(--menu-height);display:flex;justify-content:space-between;align-items:center;padding-inline:11px 15px;background:#e3e8fae0;backdrop-filter:blur(22px) saturate(145%);border-bottom:1px solid #fff5;font-size:13px;white-space:nowrap;user-select:none}
+.mac-menubar nav,.mac-system{display:flex;align-items:center;gap:6px;min-width:0}
+.mac-system{gap:18px}.mac-workspace{color:#3a4866;font-size:11px;letter-spacing:.06em}
+#mac-active-name{font-weight:750;min-width:45px;margin-right:4px;overflow:hidden;text-overflow:ellipsis}
+.mac-menu{position:relative}
+.mac-menu summary{list-style:none;padding:3px 9px;border-radius:5px;cursor:pointer}
+.mac-menu summary::-webkit-details-marker{display:none}
+.mac-menu[open] summary,.mac-menu summary:hover{background:#fff9}
+.mac-menu .mac-brand{font-size:19px;line-height:1;padding:3px 7px;font-weight:800}
+.mac-popover{position:absolute;top:calc(100% + 5px);left:0;min-width:182px;padding:5px;border:1px solid #ffffffce;border-radius:9px;background:#f5f7fbeF;box-shadow:0 9px 25px #11254255}
+.mac-popover button{width:100%;border:0;background:transparent;border-radius:4px;color:#20232b;text-align:left;padding:6px 9px;font-size:12px;white-space:nowrap}
+.mac-popover button:hover,.mac-popover button:focus-visible{background:#146be4;color:#fff}
+.mac-desktop-icons{position:absolute;right:clamp(13px,3vw,38px);top:calc(var(--menu-height) + 19px);margin:0;padding:0;list-style:none;display:grid;gap:9px;text-align:center}
+.mac-icon{width:97px;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;user-select:none;text-decoration:none;color:#fff;font-size:13px;font-weight:650;text-shadow:0 1px 4px #071627,0 2px 7px #071627}
+.mac-icon svg{width:70px;height:60px;padding:2px;border-radius:9px;filter:drop-shadow(0 4px 4px #14222d64)}
+.mac-icon-app svg{width:59px;height:59px}
+.mac-icon span{padding:3px 7px;border-radius:5px}.mac-icon.is-selected span{background:#146de9}
+.mac-icon.is-selected svg{background:#eaf2ff40;outline:1px solid #fff8}
+.mac-icon:focus-visible,.mac-dock a:focus-visible,.mac-dock button:focus-visible{outline-color:#fff}
+.mac-dock{position:absolute;bottom:max(11px,env(safe-area-inset-bottom));z-index:9000;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:7px 11px 9px;border-radius:19px;background:#ced5f04f;border:1px solid #fff6;backdrop-filter:blur(22px) saturate(175%);box-shadow:inset 0 1px 0 #fff4,0 7px 30px #111b3c55}
+.mac-dock a,.mac-dock button{position:relative;width:52px;height:51px;display:grid;place-items:center;border:0;background:none;padding:0;border-radius:10px;transition:transform .14s ease}
+.mac-dock svg{width:49px;height:49px;filter:drop-shadow(0 3px 4px #101e4470)}
+.mac-dock a:hover,.mac-dock button:hover{transform:translateY(-4px)}
+.mac-dock i{display:none;position:absolute;width:4px;height:4px;border-radius:100%;background:#f3f6ff;bottom:-6px;left:calc(50% - 2px)}
+.mac-dock .is-running i{display:block}
+.mac-dock-divider{height:35px;width:1px;background:#fff7;margin:0 1px}
+.mac-hint{position:absolute;bottom:22px;left:19px;color:#fff;font-size:11px;font-weight:600;text-shadow:0 1px 4px #09172b;pointer-events:none}
+.mac-touch-hint{display:none}
+.mac-window{
+ position:absolute;z-index:20;left:var(--win-left,15vw);top:var(--win-top,12vh);
+ width:var(--win-width,min(730px,68vw));height:var(--win-height,min(590px,70vh));max-width:calc(100vw - 14px);
+ max-height:calc(100dvh - var(--menu-height) - var(--dock-area) - 15px);
+ display:flex;flex-direction:column;background:#fbfcfe;border:1px solid #fff9;border-radius:12px;
+ box-shadow:0 24px 69px #10132168,0 3px 10px #0a10234a;overflow:hidden;color:#25272f;
+}
+.mac-window.is-max{left:7px!important;top:calc(var(--menu-height) + 6px)!important;width:calc(100% - 14px);height:calc(100% - var(--menu-height) - var(--dock-area) - 7px)}
+.mac-titlebar{height:47px;flex:0 0 47px;display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;padding:0 12px;background:#edf0f6;border-bottom:1px solid #d8dce6;user-select:none;cursor:grab;touch-action:none}
+.mac-dragging .mac-titlebar{cursor:grabbing}
+.mac-titlebar h2{grid-column:2;margin:0;color:#222a3a;font-size:13px;font-weight:720;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:33vw}
+.mac-titlebar h2:focus{outline:0}
+.mac-lights{display:flex;grid-column:1;grid-row:1;align-items:center;gap:7px}
+.mac-lights button{border:1px solid #0002;border-radius:100%;width:14px;height:14px;display:grid;place-items:center;padding:0;font-size:10px;color:#271d28;line-height:1}
+.mac-lights b{opacity:0}.mac-lights:hover b,.mac-lights :focus-visible b{opacity:1}
+.mac-lights [data-control=close]{background:#ff615a}.mac-lights [data-control=min]{background:#ffbc33}.mac-lights [data-control=max]{background:#28cb49}
+.mac-window:not(.is-active) .mac-lights button{background:#bfc5cf}
+.mac-search,.mac-external{grid-column:3;grid-row:1;justify-self:end}
+.mac-search input{background:#fff9;border:1px solid #c9d0dd;width:min(145px,16vw);min-height:27px;border-radius:7px;color:#19213a;padding:4px 8px;font-size:11px}
+.mac-finder-body{display:flex;flex:1;min-height:0}
+.mac-locations{width:150px;flex:0 0 auto;background:#e9eef7;padding:13px 8px;border-right:1px solid #dce3ee;overflow:auto}
+.mac-locations strong{display:block;color:#59657a;font-size:10px;margin:2px 8px 7px;white-space:nowrap}
+.mac-locations button{display:block;width:100%;text-align:left;border:0;border-radius:6px;background:transparent;color:#25334a;padding:7px 8px;font-size:12px;white-space:nowrap}
+.mac-locations button span{color:#1068c3;margin-right:5px}
+.mac-locations [aria-pressed=true]{background:#d4e1f5;font-weight:750}
+.mac-files{flex:1;min-width:0;overflow-y:auto;overscroll-behavior:contain}
+.mac-files ul{list-style:none;margin:0;padding:0 7px 8px}
+.mac-file-head{position:sticky;top:0;z-index:1;background:#fff;display:grid;grid-template-columns:minmax(0,1fr) 86px;gap:12px;padding:8px 13px;border-bottom:1px solid #e1e6f0;font-size:10px;color:#4f5a70;font-weight:700}
+.mac-files li:nth-child(even){background:#f2f5fa;border-radius:4px}
+.mac-files li a{display:grid;grid-template-columns:17px minmax(0,1fr) 86px;gap:7px;align-items:center;padding:7px 6px;font-size:12px;min-height:32px;cursor:pointer}
+.mac-files li a:hover{background:#e1edfd;border-radius:4px}
+.mac-files li a span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mac-files time{font-size:10px;color:#536078}
+.mac-document-icon{width:12px;height:15px;border:1px solid #8fa8c9;background:linear-gradient(142deg,#fff 72%,#cce0f8 72%);border-radius:2px}
+.mac-status{flex:0 0 24px;display:grid;place-items:center;border-top:1px solid #e1e6ee;background:#eef1f7;color:#4c5870;font-size:10px}
+.mac-appframe{--win-left:23vw;--win-top:16vh;--win-width:min(850px,72vw);--win-height:min(660px,73vh)}
+#mac-calculator{--win-left:25vw;--win-top:14vh;--win-width:min(780px,67vw)}
+#mac-browser{--win-left:18vw;--win-top:18vh}
+.mac-appframe iframe{width:100%;min-height:0;flex:1;display:block;border:0;background:#fff}
+.mac-external{font-size:11px;min-height:30px;padding:7px 3px;white-space:nowrap;color:#264f8f}
+.mac-address{padding:7px 12px;border-bottom:1px solid #e0e4eb;background:#f7f8fa;font:11px/1.4 system-ui;color:#465470;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mac-about{--win-left:36vw;--win-top:21vh;--win-width:min(420px,70vw);--win-height:255px}
+.mac-about-body{overflow:auto;padding:25px;font-size:14px;line-height:1.55}.mac-about-body strong{font-size:25px}
+.mac-nojs{position:absolute;top:90px;left:20px;width:min(400px,80vw);max-height:65vh;overflow:auto;background:#fff;padding:20px;border-radius:10px;z-index:100}
+@media (max-width:740px){
+ :root{--dock-area:75px;--menu-height:39px}
+ .mac-menubar{padding-inline:7px;font-size:12px}.mac-menu summary{padding-inline:6px}.mac-brand{min-height:29px}.mac-wide-menu{display:none}.mac-workspace{display:none}#mac-active-name{max-width:40vw}
+ .mac-window,.mac-window.is-max{left:6px!important;top:calc(var(--menu-height) + 7px)!important;width:calc(100% - 12px);height:calc(100% - var(--menu-height) - var(--dock-area) - 8px);max-height:none;border-radius:11px}
+ .mac-titlebar{padding-inline:9px;gap:4px;cursor:auto;grid-template-columns:minmax(78px,1fr) minmax(0,auto) minmax(65px,1fr)}
+ .mac-titlebar h2{font-size:12px;max-width:34vw}.mac-lights{gap:4px}.mac-lights button{width:24px;height:24px}.mac-search input{width:min(86px,21vw)}
+ .mac-locations{width:111px;padding:10px 5px}.mac-locations button{padding:8px 4px;font-size:11px}
+ .mac-file-head{grid-template-columns:minmax(0,1fr) 58px;font-size:9px}.mac-files li a{grid-template-columns:13px minmax(0,1fr) 55px;font-size:11px}.mac-files time{font-size:8px}
+ .mac-dock{gap:4px;padding:5px 8px 8px;border-radius:14px;bottom:max(8px,env(safe-area-inset-bottom))}
+ .mac-dock a,.mac-dock button{width:43px;height:43px}.mac-dock svg{width:40px;height:40px}.mac-dock-divider{height:28px}
+ .mac-hint{bottom:70px;left:10px}.mac-desktop-icons{right:8px;top:calc(var(--menu-height) + 13px)}.mac-icon{width:88px;min-height:86px}.mac-icon svg{width:58px;height:51px}
+ .mac-about-body{padding:18px}
+}
+@media (hover:none) or (pointer:coarse){.mac-desktop-hint{display:none}.mac-touch-hint{display:inline}}
+@media (prefers-reduced-motion:reduce){.mac-dock a,.mac-dock button{transition:none}.mac-dock a:hover,.mac-dock button:hover{transform:none}}
