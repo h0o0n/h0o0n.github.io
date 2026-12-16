@@ -188,6 +188,7 @@
 
   const files = [...desktop.querySelectorAll('[data-file]')];
   const query = document.getElementById('mac-search');
+  const emptyMessage = document.getElementById('mac-file-empty');
   let view = 'all';
   const lower = value => value.normalize('NFC').trim().toLocaleLowerCase('ko');
   function filter() {
@@ -198,7 +199,9 @@
       item.hidden = (view === 'recent' && index >= 8) || !words.every(word => searchable.includes(word));
       if (!item.hidden) count++;
     });
-    document.getElementById('mac-file-status').textContent = count ? count + '개 항목' : '일치하는 글이 없어요.';
+    document.getElementById('mac-file-status').textContent = count + '개 항목';
+    emptyMessage.hidden = count > 0;
+    emptyMessage.textContent = files.length ? '일치하는 글이 없어요.' : '공개된 글이 아직 없어요.';
   }
   query.addEventListener('input', filter);
   desktop.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => {
