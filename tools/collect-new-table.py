@@ -13,7 +13,7 @@ API = "https://apis.data.go.kr/1741000"
 SNAPSHOT = "https://h0o0n.github.io/assets/new-table/places.json"
 OUT = Path("_site/assets/new-table/places.json")
 REGION = re.compile(r"성남시\s+분당구(?:\s|$)")
-SOURCES = (("general_restaurants", "restaurant"), ("rest_cafes", "cafe"))
+SOURCES = (("general_restaurants", "restaurant"),)
 PAGE_SIZE = 100
 
 
@@ -172,8 +172,10 @@ def prior_snapshot(today):
         raise ValueError("future snapshot")
     places = []
     for place in data["places"]:
-        if not isinstance(place, dict) or place.get("kind") not in ("restaurant", "cafe"):
+        if not isinstance(place, dict):
             raise ValueError("invalid saved listing")
+        if place.get("kind") != "restaurant":
+            continue
         name, address = place.get("name"), place.get("address")
         if not isinstance(name, str) or not name.strip() or not isinstance(address, str) or not REGION.search(address):
             raise ValueError("invalid saved listing")
@@ -208,7 +210,7 @@ def main():
                 except errors:
                     pass
             write(dict(updatedAt=today.isoformat(), places=places, unavailableSources=missing))
-            print(f"New Table: published {len(places)} public listings; {len(available)}/2 sources refreshed.")
+            print(f"New Table: published {len(places)} public listings; {len(available)}/{len(SOURCES)} sources refreshed.")
             return
     else:
         print("::notice::NEW_TABLE_DATA_GO_KR_KEY is not configured.")
