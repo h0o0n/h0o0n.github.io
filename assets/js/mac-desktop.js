@@ -9,6 +9,37 @@
   const dock = document.getElementById('mac-dock');
   const mobile = matchMedia('(max-width:740px)');
   const coarse = matchMedia('(pointer:coarse)');
+  const reducedMotion = matchMedia('(prefers-reduced-motion:reduce)');
+  const appearance = desktop.querySelector('[data-appearance-toggle]');
+  function paintAppearance() {
+    const night = document.documentElement.dataset.deskMode === 'night';
+    appearance?.setAttribute('aria-pressed', String(night));
+    if (appearance) appearance.title = night ? '낮 모드로 전환' : '밤 모드로 전환';
+  }
+  appearance?.addEventListener('click', () => window.DesktopAppearance?.toggle());
+  window.addEventListener('desktop-appearance', paintAppearance);
+  paintAppearance();
+  const wall = desktop.querySelector('.mac-wallpaper');
+  const fine = matchMedia('(hover:hover) and (pointer:fine)');
+  let pointerFrame = 0;
+  function shift(dx,dy) {
+    if (!wall) return;
+    window.cancelAnimationFrame(pointerFrame);
+    pointerFrame = window.requestAnimationFrame(() => {
+      wall.style.setProperty('--scene-x',(dx*4).toFixed(2)+'px');
+      wall.style.setProperty('--scene-y',(dy*3).toFixed(2)+'px');
+      wall.style.setProperty('--shore-x',(dx*13).toFixed(2)+'px');
+      wall.style.setProperty('--shore-y',(dy*9).toFixed(2)+'px');
+    });
+  }
+  desktop.addEventListener('pointermove', event => {
+    if (!fine.matches || reducedMotion.matches || event.pointerType !== 'mouse') return;
+    if (!event.target.closest('.mac-window,.mac-dock,.mac-menubar') && event.buttons===0) {
+      shift(event.clientX / Math.max(1,desktop.clientWidth)-.5,event.clientY / Math.max(1,desktop.clientHeight)-.5);
+    }
+  },{passive:true});
+  desktop.addEventListener('pointerleave',()=>shift(0,0));
+  reducedMotion.addEventListener('change',()=>shift(0,0));
   let selected = null, active = null, z = 20;
   const clock = document.getElementById('mac-clock');
   const dateFormat = new Intl.DateTimeFormat('ko-KR', { month:'numeric', day:'numeric', weekday:'short' });
@@ -40,7 +71,7 @@
   function activate(w) {
     if (w.node.hidden) return;
     if (mobile.matches) {
-      windows.forEach(item => { if (item !== w && item.open) item.node.hidden = true; });
+      windows.forEach(item => { if (item !== w && item.open) { cancelMinimize(item); item.node.hidden = true; } });
     }
     if (z >= 8000) {
       const ordered = [...windows.values()].sort((a,b) => a.z-b.z);
@@ -53,6 +84,7 @@
   function open(key, launcher, options = {}) {
     const w = windows.get(key);
     if (!w) return;
+    cancelMinimize(w);
     if (launcher?.matches('a,button') && !launcher.closest('.mac-popover')) w.launcher = launcher;
     w.open = true;
     w.node.hidden = false;
@@ -66,8 +98,16 @@
     w.node.querySelector('[data-control=max]')?.setAttribute('aria-pressed', String(on));
     if (!on) keepVisible(w.node);
   }
+  function cancelMinimize(w) {
+    if (!w.motion) return;
+    const motion = w.motion;
+    w.motion = null;
+    motion.cancel();
+    w.node.classList.remove('is-minimizing');
+  }
   function hide(w, mode, returnFocus = false) {
     if (!w || w.node.hidden) return;
+    cancelMinimize(w);
     w.node.hidden = true;
     if (mode === 'close') {
       w.open = false;
@@ -82,9 +122,51 @@
       target.focus({preventScroll:true});
     }
   }
+  function minimize(w, focus) {
+    if (!w || w.node.hidden || w.motion) return;
+    if (reducedMotion.matches || typeof w.node.animate !== 'function') {
+      hide(w,'min',focus);
+      return;
+    }
+    const target = dock.querySelector('[data-dock="'+w.node.dataset.window+'"]') || dock.querySelector('[data-desktop]');
+    const a = w.node.getBoundingClientRect(), b = target?.getBoundingClientRect();
+    if (!b || !a.width || !a.height) { hide(w,'min',focus); return; }
+    const shrink = mobile.matches ? .09 : .045;
+    const dx=b.left+b.width/2-a.left-a.width*shrink/2;
+    const dy=b.top+b.height/2-a.top-a.height*shrink/2;
+    const ease = (x,y,sx,sy) => 'translate3d('+x+'px,'+y+'px,0) scale('+sx+','+sy+')';
+    const shape = (l,r) => 'polygon(0% 0%,100% 0%,'+r+'% 100%,'+l+'% 100%)';
+    w.node.classList.add('is-minimizing');
+    let animation;
+    try {
+      animation=w.node.animate([
+        {offset:0,transform:ease(0,0,1,1),clipPath:shape(0,100),opacity:1},
+        {offset:.36,transform:ease(dx*.25,dy*.38,.77,.73),clipPath:shape(16,84),opacity:1},
+        {offset:.72,transform:ease(dx*.79,dy*.81,.35,.31),clipPath:shape(33,67),opacity:.87},
+        {offset:1,transform:ease(dx,dy,shrink,shrink),clipPath:shape(45,55),opacity:.12}
+      ],{duration:mobile.matches ? 245 : 460,easing:'cubic-bezier(.22,.75,.28,1)',fill:'both'});
+    } catch {
+      w.node.classList.remove('is-minimizing');
+      hide(w,'min',focus);
+      return;
+    }
+    w.motion = animation;
+    animation.finished.then(()=>{
+      if(w.motion!==animation)return;
+      hide(w,'min',focus);
+      if (target) {
+        target.classList.remove('mac-dock-catch');
+        window.requestAnimationFrame(()=> {
+          target.classList.add('mac-dock-catch');
+          target.addEventListener('animationend',()=>target.classList.remove('mac-dock-catch'),{once:true});
+        });
+      }
+    }).catch(()=>{});
+  }
   function operate(w, action, focus) {
     if (!w || w.node.hidden) return;
-    if (action === 'max') maximize(w);
+    if (action === 'max') { cancelMinimize(w); maximize(w); }
+    else if (action === 'min') minimize(w,focus);
     else hide(w, action, focus);
   }
   const normalClick = (event) => event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
@@ -242,7 +324,7 @@
   }));
   desktop.querySelectorAll('[data-desktop]').forEach(button => button.addEventListener('click', () => {
     closeMenus();
-    windows.forEach(w => { w.node.hidden = true; });
+    windows.forEach(w => { cancelMinimize(w); w.node.hidden = true; });
     select(null); refresh();
     const focus = button.closest('.mac-popover') ? dock.querySelector('[data-desktop]') : button;
     focus?.focus({preventScroll:true});
@@ -271,7 +353,7 @@
     if (event.key !== 'Escape') return;
     const menu = menus.find(m => m.open);
     if (menu) { closeMenus(); menu.querySelector('summary').focus(); return; }
-    if (active && event.target.closest('.mac-window')) hide(windows.get(active), 'min', true);
+    if (active && event.target.closest('.mac-window')) minimize(windows.get(active), true);
     else select(null);
   });
 

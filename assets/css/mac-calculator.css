@@ -35,3 +35,17 @@ button.secondary:hover,.tab:hover{background:var(--surface)}
 .track,.fill{border-radius:100px}
 .tablewrap{border-radius:9px}
 .monthly-panel{border-color:var(--line)}
+
+[data-desk-mode="night"] {
+  --plan-a:#8cd9c3;
+  --plan-b:#b7caff;
+}
+[data-desk-mode="night"] progress,
+[data-desk-mode="night"] progress::-webkit-progress-bar { background:#344865; }
+[data-desk-mode="night"] progress::-moz-progress-bar { background:#82baff; }
+[data-desk-mode="night"] progress::-webkit-progress-value { background:#82baff; }
+[data-desk-mode="night"] .quick-periods button[aria-pressed="true"],
+[data-desk-mode="night"] .tabs [aria-pressed="true"] { border-color:var(--mac-border); }
+[data-desk-mode="night"] .tile:first-child { background:#1b373a;border-color:#36595f }
+[data-desk-mode="night"] .tile+.tile { background:#253556;border-color:#485a87 }
+[data-desk-mode="night"] .warning { background:#382f21;color:#ead6a8;border-color:#b29a64 }
