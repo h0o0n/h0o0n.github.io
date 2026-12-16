@@ -6,7 +6,7 @@
   const kind = document.getElementById("nt-kind");
   const status = document.getElementById("nt-status");
   const list = document.getElementById("nt-list");
-  const labels = { restaurant: "식당", cafe: "카페" };
+  const labels = { restaurant: "식당", cafe: "카페·휴게음식점" };
   const datePattern = /^\d{4}-\d{2}-\d{2}$/;
   const toDate = (value) => {
     if (typeof value !== "string" || !datePattern.test(value)) return NaN;
@@ -46,7 +46,7 @@
     list.replaceChildren(body);
     const suffix = updated ? " · 업데이트 " + updated : "";
     status.textContent = filtered.length ? filtered.length + "곳" + suffix :
-      !updated && !places.length ? "아직 수집된 데이터가 없어요." :
+      !updated && !places.length ? "아직 인허가 데이터가 연결되지 않았어요." :
       !recent.length ? "최근 30일 내 인허가된 곳이 없어요." + suffix :
       "검색 조건에 맞는 곳이 없어요." + suffix;
   }

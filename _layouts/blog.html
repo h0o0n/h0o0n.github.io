@@ -17,6 +17,7 @@
         <a class="wordmark" href="{{ '/' | relative_url }}">{{ site.title | escape }}</a>
       {% endif %}
       <nav aria-label="주 메뉴">
+        <a href="{{ '/new-table/' | relative_url }}"{% if page.url == '/new-table/' %} aria-current="page"{% endif %}>신상맛집</a>
         <a href="{{ '/' | relative_url }}"{% if page.layout == 'home' %} aria-current="page"{% endif %}>홈</a>
         <a href="{% if page.layout == 'home' %}#calculator{% else %}{{ '/' | relative_url }}#calculator{% endif %}">계산기</a>
       </nav>
