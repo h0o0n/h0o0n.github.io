@@ -11,6 +11,8 @@
   let recent = null, archive = null, archivePromise = null;
   let reviews = [], reviewState = "loading";
   let failedRecent = false, failedArchive = false;
+  let reviewMode = false, editing = null, editorTrigger = null;
+  const manage = byId("nt-review-mode"), editor = byId("nt-review-editor"), form = byId("nt-review-form");
   const toDate = value => {
     if (typeof value !== "string" || !datePattern.test(value)) return NaN;
     const time = Date.parse(value + "T00:00:00Z");
@@ -77,6 +79,17 @@
       return name && post && id.test(name) && num.test(post) ? "https://blog.naver.com/" + name + "/" + post : "";
     } catch { return ""; }
   }
+  function previewPhoto(value) {
+    if (typeof value !== "string" || value.length > 320) return "";
+    try {
+      const url = new URL(value);
+      if (url.protocol !== "https:" || url.username || url.password || url.port || url.search || url.hash) return "";
+      if (url.hostname === "h0o0n.github.io" && /^\/(?:img|assets)\/[a-z\d_./-]+\.(?:avif|webp|png|jpe?g)$/i.test(url.pathname) && !url.pathname.includes("..")) return url.href;
+      if (url.hostname === "github.com" && /^\/user-attachments\/assets\/[a-f\d-]{36}$/i.test(url.pathname)) return url.href;
+    } catch {}
+    return "";
+  }
+  const short = (value, max) => typeof value === "string" ? Array.from(value.trim()).slice(0,max).join("") : "";
   async function loadReviews() {
     const data = await json(root.dataset.reviews);
     if (!data || !Array.isArray(data.reviews)) throw new Error("Invalid reviews");
@@ -89,7 +102,7 @@
       if (!url) continue;
       const name = entry.name.trim(), address = entry.address.trim();
       const place = { name, address, url, visitedOn: entry.visitedOn, region: getRegion(address),
-        searchKey: normalize(name + " " + address) };
+        searchKey: normalize(name + " " + address), note: short(entry.note,90), body: short(entry.body,380), photo: previewPhoto(entry.photo) };
       const key = identity(place);
       if (!unique.has(key) || unique.get(key).visitedOn < place.visitedOn) unique.set(key, place);
     }
@@ -131,6 +144,7 @@
   }
   function render() {
     const query = normalize(search.value), onReviews = view === "reviews";
+    if (manage) manage.hidden = !onReviews && !reviewMode;
     if (query && !onReviews) loadArchive();
     const data = query ? archive || recent : recent || archive;
     const allDates = Boolean(query && archive);
@@ -157,6 +171,7 @@
       if (review) add(title,"span","직접 방문","nt-stamp");
       if (place.address) add(details,"p",place.address,"nt-address");
       if (place.openDate) add(details,"p","확인된 오픈일 " + place.openDate,"nt-date");
+      if (review?.note) add(details,"p",review.note,"nt-inline-note");
       const actions = add(card,"div","","nt-actions");
       const date = onReviews ? place.visitedOn : place.permitDate;
       const time = add(actions,"time",date,"nt-date");
@@ -166,6 +181,21 @@
       if (review) external(links,"후기 ↗","nt-map nt-review-link",review.url,place.name + " 네이버 블로그 후기");
       external(links,"지도 ↗","nt-map","https://map.naver.com/p/search/" +
         encodeURIComponent(place.name + " " + (place.address || "분당구")),place.name + " 네이버 지도에서 검색");
+      if (reviewMode && place.address) {
+        const button = add(links,"button",review ? "후기 수정" : "후기 등록","nt-map nt-register");
+        button.type = "button";
+        button.addEventListener("click", () => editReview(place,review,button));
+      }
+      if (review?.body || review?.photo) {
+        const inPage = add(card,"details","","nt-inline-review");
+        add(inPage,"summary","후기 미리보기");
+        if (review.body) add(inPage,"p",review.body,"nt-review-body");
+        if (review.photo) {
+          const photo = add(inPage,"img","","nt-review-photo");
+          photo.src = review.photo; photo.alt = place.name + " 방문 사진";
+          photo.loading = "lazy"; photo.decoding = "async"; photo.referrerPolicy = "no-referrer";
+        }
+      }
     }
     list.replaceChildren(body);
     more.hidden = filtered.length <= limit;
@@ -187,6 +217,59 @@
         (data.updatedAt ? " · " + data.updatedAt : "") + (data.stale ? " · 최신 데이터 미수신" : "");
     }
   }
+  function editReview(place, review, trigger) {
+    if (!editor?.showModal) return;
+    editing = place;
+    editorTrigger = trigger;
+    form.reset();
+    byId("nt-review-message").textContent = "";
+    byId("nt-review-continue").hidden = true;
+    byId("nt-review-place").textContent = place.name + " · " + place.address;
+    const max = new Date(todayKST()).toISOString().slice(0,10);
+    form.elements.visitedOn.max = max;
+    if (review) for (const k of ["visitedOn","url","note","body","photo"]) {
+      form.elements[k].value = review[k] || "";
+    }
+    editor.showModal();
+  }
+  manage?.addEventListener("click",()=>{
+    reviewMode = !reviewMode;
+    if (reviewMode && view === "reviews") {
+      view = "discover";
+      region = ""; limit = batch; search.value = "";
+      for (const tab of tabs) tab.setAttribute("aria-pressed",String(tab.dataset.view === view));
+    } else if (!reviewMode) {
+      view = "reviews"; region = ""; limit = batch;
+      for (const tab of tabs) tab.setAttribute("aria-pressed",String(tab.dataset.view === view));
+    }
+    manage.setAttribute("aria-pressed",String(reviewMode));
+    manage.textContent = reviewMode ? "관리 닫기" : "후기 관리";
+    render();
+  });
+  byId("nt-review-close")?.addEventListener("click",()=>editor.close());
+  editor?.addEventListener("close",()=>{
+    editing = null;
+    (editorTrigger?.isConnected ? editorTrigger : manage)?.focus({preventScroll:true});
+  });
+  form?.addEventListener("submit",event=>{
+    event.preventDefault();
+    if(!editing)return;
+    const fields = new FormData(form), message = byId("nt-review-message");
+    const raw = name => String(fields.get(name) || "").trim();
+    const url = naverPost(raw("url")), photo = previewPhoto(raw("photo")), visitedOn = raw("visitedOn");
+    if(!url) { message.textContent="네이버 블로그의 게시글 링크를 넣어 주세요."; form.elements.url.focus(); return; }
+    if(!Number.isFinite(toDate(visitedOn)) || toDate(visitedOn)>todayKST()) { message.textContent="방문일을 확인해 주세요."; return; }
+    if(raw("photo") && !photo) { message.textContent="사이트 이미지나 GitHub 첨부 이미지 주소를 사용해 주세요."; form.elements.photo.focus(); return; }
+    const record={name:editing.name,address:editing.address,visitedOn,url,note:raw("note"),body:raw("body"),photo};
+    const issue=new URL("https://github.com/h0o0n/h0o0n.github.io/issues/new");
+    issue.searchParams.set("title","[신상맛집 후기 등록] " + editing.name.slice(0,75));
+    issue.searchParams.set("body","NEW_TABLE_REVIEW_V1\n" + JSON.stringify(record));
+    if(issue.href.length > 7000){message.textContent="본문이 길어요. 조금 줄여 주세요.";return;}
+    const fallback = byId("nt-review-continue");
+    fallback.href = issue.href; fallback.hidden = false;
+    message.textContent = "GitHub에서 Submit new issue를 누르면 공개 등록을 시작해요.";
+    window.open(issue.href,"_blank","noopener,noreferrer");
+  });
   search.addEventListener("input", () => {
     limit = batch;
     if (!normalize(search.value)) failedArchive = false;
