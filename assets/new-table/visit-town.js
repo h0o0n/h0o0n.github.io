@@ -5,6 +5,8 @@
   if (!root) return;
   const cities = byId("nt-town-cities"), street = byId("nt-town-street"), empty = byId("nt-town-empty");
   const dialog = byId("nt-town-dialog"), panel = byId("nt-town-review"), more = byId("nt-town-more");
+  const village = window.newTableVillage, directory = byId("nt-town-directory");
+  if (!village?.available) directory.open = true;
   const svgNS = "http://www.w3.org/2000/svg";
   const colors = [["#53364f","#e37a71","#f6b18d"],["#2c5259","#70bba5","#e0cb7e"],["#383c63","#9291e4","#f5baa9"],["#573c2c","#e5a973","#f5d18c"]];
   const metros = [
@@ -109,7 +111,9 @@
       add(label,"strong",place.name);
       door.onclick = () => open(place,door,edit);
     });
-    empty.hidden = displayed.length > 0;
+    if (village?.available) village.render(displayed, city || "전체 도시", (place, trigger) => open(place,trigger,edit), {force: status === "ready" && !query});
+    directory.hidden = !displayed.length;
+    empty.hidden = displayed.length > 0 || Boolean(village?.available && status === "ready" && !query);
     street.hidden = !displayed.length;
     const note = status === "loading" ? "방문 기록을 불러오는 중…" :
       status === "failed" ? "방문 기록을 불러오지 못했어요." :
