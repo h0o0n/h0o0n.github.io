@@ -1,0 +1,32 @@
+/* Game lettering only. Keep discovery, registration and long review copy in the site font. */
+@font-face {
+  font-family: "Food Trail Title";
+  src: url("./fonts/food-trail-title-v1.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 400;
+}
+@font-face {
+  font-family: "Food Trail Pixel";
+  src: url("./fonts/food-trail-pixel-v1.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 400;
+}
+#new-table {
+  --nt-pixel-font: "Food Trail Pixel", "Malgun Gothic", system-ui, sans-serif;
+}
+#new-table h2#nt-title-brand {
+  font-family: "Food Trail Title", "Malgun Gothic", system-ui, sans-serif;
+  font-weight: 400;
+  letter-spacing: -.045em;
+  -webkit-text-stroke: 0;
+}
+#new-table .nt-title-start,
+#new-table[data-surface=reviews] #nt-town :is(h2, button, summary, .nt-town-area, .nt-town-sign strong, .nt-town-score, .nt-town-city span, #nt-village-block, .nt-preview-tray-label, .nt-store-preview-name),
+#new-table[data-surface=reviews] #nt-town-dialog :is(h2, button, .nt-town-link) {
+  font-family: var(--nt-pixel-font);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+#new-table[data-surface=reviews] #nt-town .nt-village-shop {
+  font-size: clamp(11px, 2.2vw, 13px);
+}
