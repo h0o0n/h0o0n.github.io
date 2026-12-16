@@ -1,0 +1,11 @@
+/* A local, UI-sized subset of Pretendard Variable; see assets/fonts/desktop-ui/OFL.txt. */
+@font-face {
+  font-family: "h0o0n Desk UI";
+  src: url("../fonts/desktop-ui/desk-ui-v1.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 45 920;
+  font-display: swap;
+}
+.mac-menubar, .mac-desktop-icons {
+  font-family: "h0o0n Desk UI", var(--mac-font, system-ui), sans-serif;
+}
