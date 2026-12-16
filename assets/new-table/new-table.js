@@ -180,7 +180,7 @@
       const links = add(actions,"div","","nt-card-links");
       if (review) external(links,"후기 ↗","nt-map nt-review-link",review.url,place.name + " 네이버 블로그 후기");
       external(links,"지도 ↗","nt-map","https://map.naver.com/p/search/" +
-        encodeURIComponent(place.name + " " + (place.address || "분당구")),place.name + " 네이버 지도에서 검색");
+        encodeURIComponent(place.name),place.name + " 네이버 지도에서 검색");
       if (reviewMode && place.address) {
         const button = add(links,"button",review ? "후기 수정" : "후기 등록","nt-map nt-register");
         button.type = "button";
