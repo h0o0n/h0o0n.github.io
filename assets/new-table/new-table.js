@@ -196,9 +196,9 @@
     if (!onReviews || !town) renderRegions(places);
     if (manual) manual.hidden = !onReviews || !town;
     root.querySelector(".nt-footnote").hidden = onReviews;
+    list.hidden = onReviews && Boolean(town);
     if (town) {
       town.root.hidden = !onReviews;
-      list.hidden = onReviews;
       if (onReviews) {
         more.hidden = true;
         town.render(reviews, query, reviewState, place => editReview(place,place,document.activeElement));
