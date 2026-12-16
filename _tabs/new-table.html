@@ -30,6 +30,9 @@ layout: blog
     <div class="nt-view" role="group" aria-label="목록 유형">
       <button type="button" data-view="discover" aria-pressed="true">맛집 발견</button>
       <button type="button" data-view="reviews" aria-pressed="false">방문 기록</button>
+      {% if site.new_table_search_endpoint and site.new_table_search_endpoint != '' %}
+      <button type="button" data-view="nationwide" aria-pressed="false">전국 검색</button>
+      {% endif %}
     </div>
     <button type="button" class="nt-pocket-toggle" id="nt-pocket-toggle" aria-expanded="false" aria-controls="nt-pocket" hidden>수첩</button>
     <div id="nt-pocket" class="nt-pocket">
@@ -84,6 +87,21 @@ layout: blog
   <dialog id="nt-town-dialog" class="nt-town-dialog" aria-labelledby="nt-town-review-title">
     <div id="nt-town-review"></div>
   </dialog>
+  {% if site.new_table_search_endpoint and site.new_table_search_endpoint != '' %}
+  <section id="nt-national" class="nt-national" data-endpoint="{{ site.new_table_search_endpoint | escape }}" aria-labelledby="nt-national-title" hidden>
+    <h2 id="nt-national-title">전국 일반음식점 검색</h2>
+    <form id="nt-national-form">
+      <label>지역<input name="region" type="search" placeholder="예: 서울 마포구" maxlength="70"></label>
+      <label>가게 이름<input name="q" type="search" placeholder="예: 평양냉면" maxlength="70"></label>
+      <label>인허가일<select name="period"><option value="recent">최근 30일</option><option value="all">전체 기간</option></select></label>
+      <button type="submit">검색</button>
+    </form>
+    <p class="nt-national-hint">지역이나 가게 이름 중 하나만 입력해도 돼요. 인허가일은 실제 오픈일과 다를 수 있어요.</p>
+    <p id="nt-national-status" role="status" aria-live="polite"></p>
+    <ul id="nt-national-results" aria-label="전국 검색 결과"></ul>
+    <button type="button" id="nt-national-more" hidden>더 보기</button>
+  </section>
+  {% endif %}
   <ul id="nt-list"></ul>
   <button type="button" id="nt-more" class="nt-more" hidden>더 보기</button>
   <p class="nt-footnote">분당 일반음식점 · 인허가일 기준 (실제 오픈일 아님) · <a href="https://www.data.go.kr/data/15154916/openapi.do">출처</a></p>
@@ -121,4 +139,8 @@ layout: blog
 <link rel="stylesheet" href="{{ '/assets/new-table/village-interior.css' | relative_url }}?v=trail-2">
 <script defer src="{{ '/assets/new-table/village-interior.js' | relative_url }}?v=trail-2"></script>
 <script defer src="{{ '/assets/new-table/visit-town.js' | relative_url }}?v=trail-2"></script>
-<script defer src="{{ '/assets/new-table/new-table.js' | relative_url }}?v=trail-2"></script>
+{% if site.new_table_search_endpoint and site.new_table_search_endpoint != '' %}
+<link rel="stylesheet" href="{{ '/assets/new-table/national-search.css' | relative_url }}?v=1">
+<script defer src="{{ '/assets/new-table/national-search.js' | relative_url }}?v=1"></script>
+{% endif %}
+<script defer src="{{ '/assets/new-table/new-table.js' | relative_url }}?v=national-1"></script>
