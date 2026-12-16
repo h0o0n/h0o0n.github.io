@@ -95,3 +95,8 @@ button{cursor:pointer} a{color:inherit;text-decoration:none} button:focus-visibl
 }
 @media (hover:none) or (pointer:coarse){.mac-desktop-hint{display:none}.mac-touch-hint{display:inline}}
 @media (prefers-reduced-motion:reduce){.mac-dock a,.mac-dock button{transition:none}.mac-dock a:hover,.mac-dock button:hover{transform:none}}
+
+.mac-finder-shortcuts{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;border-bottom:1px solid #e2e9f4}
+.mac-finder-shortcuts a{display:inline-flex;align-items:center;gap:5px;min-height:31px;padding:4px 8px;border-radius:5px;background:#edf3fc;color:#27456d;font-size:11px;font-weight:650}
+.mac-finder-shortcuts a:hover{background:#dfeafb}.mac-finder-shortcuts a span{color:#1068c3}
+.mac-empty{padding:13px 14px;margin:0;font-size:12px;color:#4c5870;line-height:1.6}
