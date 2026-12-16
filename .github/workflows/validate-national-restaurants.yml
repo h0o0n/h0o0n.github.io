@@ -1,0 +1,37 @@
+name: Validate restaurant index
+
+on:
+  pull_request:
+    paths:
+      - 'tools/collect-national-restaurants.py'
+      - 'tools/collect-new-table.py'
+      - 'tools/tests/test_national_restaurants.py'
+      - '.github/workflows/validate-national-restaurants.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  fixtures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test coverage, date windows, and output
+        run: python3 -W error::ResourceWarning -m unittest discover -s tools/tests -v
+
+  provider_probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read official nationwide or provincial CSVs (no credentials)
+        id: source
+        continue-on-error: true
+        run: python3 -u tools/collect-national-restaurants.py --verify-bulk
+      - name: Official bulk source verified
+        if: steps.source.outcome == 'success'
+        run: echo 'Official nationwide data passed coverage checks.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Official bulk source not verified
+        if: steps.source.outcome == 'failure'
+        run: echo 'Official data could not be verified on this runner. This workflow has not published any data.' >> "$GITHUB_STEP_SUMMARY"
