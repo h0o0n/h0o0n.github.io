@@ -7,7 +7,7 @@ layout: blog
 ---
 
 <section id="new-table" data-source="{{ '/assets/new-table/places.json' | relative_url }}" data-archive="{{ '/assets/new-table/all-places.json' | relative_url }}" data-reviews="{{ '/assets/new-table/reviews.json' | relative_url }}">
-  <header class="nt-expedition">
+  <header class="nt-expedition" id="nt-discovery-header">
     <div class="nt-masthead">
       <span class="nt-zone">BUNDANG / FOOD QUEST</span>
       <h2>분당 맛집 탐험<span aria-hidden="true">.</span></h2>
@@ -30,8 +30,26 @@ layout: blog
       <span class="nt-label">가게 이름 또는 주소</span><input id="nt-search" type="search" placeholder="가게 이름 또는 주소 검색" autocomplete="off">
     </label>
     <button type="button" class="nt-manage" id="nt-review-mode" aria-pressed="false" hidden>후기 관리</button>
+    <button type="button" id="nt-manual-review" class="nt-manage" hidden>다른 도시 후기 등록</button>
     <p id="nt-status" role="status" aria-live="polite"></p>
   </div>
+
+  <section id="nt-town" class="nt-town" aria-labelledby="nt-town-title" hidden>
+    <header class="nt-town-head">
+      <div><p class="nt-town-kicker">✦ &nbsp; FOOD QUEST / SAVE FILE</p><h2 id="nt-town-title">맛집 골목</h2></div>
+      <span id="nt-town-score" class="nt-town-score"></span>
+    </header>
+    <div id="nt-town-cities" class="nt-town-cities" role="group" aria-label="도시 선택"></div>
+    <ul id="nt-town-street" class="nt-town-street" aria-label="방문한 가게"></ul>
+    <div id="nt-town-empty" class="nt-town-empty" hidden>
+      <div id="nt-town-scenery" aria-hidden="true"></div>
+      <p id="nt-town-empty-label"></p>
+    </div>
+    <button type="button" id="nt-town-more" class="nt-town-more" hidden>골목 더 보기 ↓</button>
+  </section>
+  <dialog id="nt-town-dialog" class="nt-town-dialog" aria-labelledby="nt-town-review-title">
+    <div id="nt-town-review"></div>
+  </dialog>
   <ul id="nt-list"></ul>
   <button type="button" id="nt-more" class="nt-more" hidden>더 보기</button>
   <p class="nt-footnote">분당 일반음식점 · 인허가일 기준 (실제 오픈일 아님) · <a href="https://www.data.go.kr/data/15154916/openapi.do">출처</a></p>
@@ -42,6 +60,10 @@ layout: blog
         <button type="button" id="nt-review-close" aria-label="후기 등록 닫기">×</button>
       </div>
       <div class="nt-editor-fields">
+        <div id="nt-manual-fields" hidden>
+          <label>가게 이름<input name="placeName" maxlength="120"></label>
+          <label>가게 주소<input name="placeAddress" maxlength="240" placeholder="예: 서울특별시 마포구 와우산로 10"></label>
+        </div>
         <label>방문일<input name="visitedOn" type="date" min="1990-01-01" required></label>
         <label>네이버 블로그 글 링크<input name="url" type="url" inputmode="url" maxlength="420" placeholder="https://blog.naver.com/…" required></label>
         <label>한줄평 <small>선택</small><input name="note" maxlength="90"></label>
@@ -59,4 +81,6 @@ layout: blog
   <noscript>목록을 보려면 JavaScript를 켜 주세요.</noscript>
 </section>
 <link rel="stylesheet" href="{{ '/assets/new-table/new-table.css' | relative_url }}">
+<link rel="stylesheet" href="{{ '/assets/new-table/visit-town.css' | relative_url }}">
+<script defer src="{{ '/assets/new-table/visit-town.js' | relative_url }}"></script>
 <script defer src="{{ '/assets/new-table/new-table.js' | relative_url }}"></script>

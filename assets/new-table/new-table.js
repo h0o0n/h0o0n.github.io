@@ -4,6 +4,9 @@
   if (!root) return;
   const byId = id => document.getElementById(id);
   const search = byId("nt-search"), status = byId("nt-status"), list = byId("nt-list");
+  const town = window.newTableVisitTown;
+  const manual = byId("nt-manual-review"), manualFields = byId("nt-manual-fields");
+  let manualEntry = false;
   const more = byId("nt-more"), regions = byId("nt-regions"), visitCount = byId("nt-visit-count");
   const tabs = [...root.querySelectorAll("[data-view]")];
   const batch = 50, day = 86400000, datePattern = /^\d{4}-\d{2}-\d{2}$/;
@@ -155,7 +158,23 @@
       const age = (today - toDate(place.permitDate)) / day;
       return age >= 0 && (allDates || age < 30);
     });
-    renderRegions(places);
+    byId("nt-discovery-header").hidden = onReviews && Boolean(town);
+    regions.hidden = onReviews && Boolean(town);
+    if (!onReviews || !town) renderRegions(places);
+    if (manual) manual.hidden = !onReviews || !town;
+    root.querySelector(".nt-footnote").hidden = onReviews;
+    if (town) {
+      town.root.hidden = !onReviews;
+      list.hidden = onReviews;
+      if (onReviews) {
+        more.hidden = true;
+        town.render(reviews, query, reviewState, place => editReview(place,place,document.activeElement));
+        status.textContent = "";
+        status.hidden = true;
+        return;
+      }
+    }
+    status.hidden = false;
     const filtered = places.filter(place =>
       (!region || place.region === region) && (!query || place.searchKey.includes(query)));
     const reviewIndex = new Map(reviews.map(review => [identity(review),review]));
@@ -178,23 +197,17 @@
       time.dateTime = date;
       time.title = (onReviews ? "방문일 " : "인허가일 ") + date;
       const links = add(actions,"div","","nt-card-links");
-      if (review) external(links,"후기 ↗","nt-map nt-review-link",review.url,place.name + " 네이버 블로그 후기");
+      if (review && town) {
+        const read = add(links,"button","후기 읽기","nt-map nt-review-link");
+        read.type = "button";
+        read.addEventListener("click", () => town.open(review,read));
+      } else if (review) external(links,"후기 ↗","nt-map nt-review-link",review.url,place.name + " 네이버 블로그 후기");
       external(links,"지도 ↗","nt-map","https://map.naver.com/p/search/" +
         encodeURIComponent(place.name),place.name + " 네이버 지도에서 검색");
       if (reviewMode && place.address) {
         const button = add(links,"button",review ? "후기 수정" : "후기 등록","nt-map nt-register");
         button.type = "button";
         button.addEventListener("click", () => editReview(place,review,button));
-      }
-      if (review?.body || review?.photo) {
-        const inPage = add(card,"details","","nt-inline-review");
-        add(inPage,"summary","후기 미리보기");
-        if (review.body) add(inPage,"p",review.body,"nt-review-body");
-        if (review.photo) {
-          const photo = add(inPage,"img","","nt-review-photo");
-          photo.src = review.photo; photo.alt = place.name + " 방문 사진";
-          photo.loading = "lazy"; photo.decoding = "async"; photo.referrerPolicy = "no-referrer";
-        }
       }
     }
     list.replaceChildren(body);
@@ -217,14 +230,18 @@
         (data.updatedAt ? " · " + data.updatedAt : "") + (data.stale ? " · 최신 데이터 미수신" : "");
     }
   }
-  function editReview(place, review, trigger) {
+  function editReview(place, review, trigger, isManual = false) {
     if (!editor?.showModal) return;
     editing = place;
     editorTrigger = trigger;
     form.reset();
+    manualEntry = isManual;
+    manualFields.hidden = !isManual;
+    for (const key of ["placeName","placeAddress"]) form.elements[key].required = isManual;
     byId("nt-review-message").textContent = "";
     byId("nt-review-continue").hidden = true;
-    byId("nt-review-place").textContent = place.name + " · " + place.address;
+    byId("nt-review-heading").textContent = review ? "방문 후기 수정" : "방문 후기 등록";
+    byId("nt-review-place").textContent = isManual ? "가게 이름과 주소를 입력해 주세요." : place.name + " · " + place.address;
     const max = new Date(todayKST()).toISOString().slice(0,10);
     form.elements.visitedOn.max = max;
     if (review) for (const k of ["visitedOn","url","note","body","photo"]) {
@@ -246,6 +263,7 @@
     manage.textContent = reviewMode ? "관리 닫기" : "후기 관리";
     render();
   });
+  manual?.addEventListener("click",()=>editReview({},null,manual,true));
   byId("nt-review-close")?.addEventListener("click",()=>editor.close());
   editor?.addEventListener("close",()=>{
     editing = null;
@@ -260,9 +278,16 @@
     if(!url) { message.textContent="네이버 블로그의 게시글 링크를 넣어 주세요."; form.elements.url.focus(); return; }
     if(!Number.isFinite(toDate(visitedOn)) || toDate(visitedOn)>todayKST()) { message.textContent="방문일을 확인해 주세요."; return; }
     if(raw("photo") && !photo) { message.textContent="사이트 이미지나 GitHub 첨부 이미지 주소를 사용해 주세요."; form.elements.photo.focus(); return; }
-    const record={name:editing.name,address:editing.address,visitedOn,url,note:raw("note"),body:raw("body"),photo};
+    const name = manualEntry ? raw("placeName") : editing.name;
+    const address = manualEntry ? raw("placeAddress") : editing.address;
+    if (manualEntry && (!town.cityFrom(address) || address.split(/\s+/).length < 3 || !/\d/.test(address))) {
+      message.textContent = "도시와 번지가 포함된 국내 가게 주소를 입력해 주세요.";
+      form.elements.placeAddress.focus();
+      return;
+    }
+    const record={name,address,visitedOn,url,note:raw("note"),body:raw("body"),photo};
     const issue=new URL("https://github.com/h0o0n/h0o0n.github.io/issues/new");
-    issue.searchParams.set("title","[신상맛집 후기 등록] " + editing.name.slice(0,75));
+    issue.searchParams.set("title","[신상맛집 후기 등록] " + name.slice(0,75));
     issue.searchParams.set("body","NEW_TABLE_REVIEW_V1\n" + JSON.stringify(record));
     if(issue.href.length > 7000){message.textContent="본문이 길어요. 조금 줄여 주세요.";return;}
     const fallback = byId("nt-review-continue");
