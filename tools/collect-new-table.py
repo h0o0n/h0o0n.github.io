@@ -3,8 +3,9 @@ import datetime as dt
 import json
 import os
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.parse import unquote, urlencode
 from urllib.request import Request, urlopen
 
@@ -16,12 +17,60 @@ SOURCES = (("general_restaurants", "restaurant"), ("rest_cafes", "cafe"))
 PAGE_SIZE = 100
 
 
-def download(url, limit):
-    with urlopen(Request(url, headers={"Accept": "application/json"}), timeout=12) as response:
-        raw = response.read(limit + 1)
-        if len(raw) > limit:
-            raise ValueError("response too large")
+class SourceError(ValueError):
+    """Only fixed categories, HTTP status, or numeric provider codes are logged."""
+
+
+def xml_payload(raw):
+    if b"<!DOCTYPE" in raw.upper():
+        raise SourceError("unexpected XML declaration")
+    root = ET.fromstring(raw)
+    def field(node, name):
+        return node.findtext(f".//{{*}}{name}")
+    code = field(root, "resultCode") or field(root, "returnReasonCode")
+    error = field(root, "returnAuthMsg")
+    if code not in (None, "00", "0"):
+        raise SourceError(f"provider code {code}" if re.fullmatch(r"[0-9]{1,3}", code) else "provider error")
+    if error:
+        raise SourceError("provider error")
+    body = root.find(".//{*}body")
+    if body is None:
+        raise SourceError("unrecognized XML schema")
+    items = [{child.tag.split("}")[-1]: child.text for child in elem}
+             for elem in body.findall(".//{*}items/{*}item")]
+    return {"totalCount": field(body, "totalCount"), "data": items}
+
+
+def download(url, limit, allow_xml=False):
+    accept = "application/json, application/xml" if allow_xml else "application/json"
+    try:
+        with urlopen(Request(url, headers={"Accept": accept}), timeout=15) as response:
+            raw = response.read(limit + 1)
+    except HTTPError as error:
+        if allow_xml:
+            try:
+                raw_error = error.read(10000)
+                if raw_error.lstrip().startswith(b"<"):
+                    xml_payload(raw_error)
+            except SourceError as detail:
+                if str(detail).startswith("provider code "):
+                    raise SourceError(f"HTTP {error.code}, {detail}") from None
+            except (OSError, ValueError, ET.ParseError):
+                pass
+        raise SourceError(f"HTTP {error.code}") from None
+    except (TimeoutError, URLError, OSError):
+        raise SourceError("network timeout or connection error") from None
+    if len(raw) > limit:
+        raise SourceError("response too large")
+    try:
         return json.loads(raw)
+    except (UnicodeError, json.JSONDecodeError):
+        if allow_xml:
+            try:
+                return xml_payload(raw)
+            except ET.ParseError:
+                pass
+        raise SourceError("unrecognized response encoding or format") from None
 
 
 def unpack(payload):
@@ -33,7 +82,7 @@ def unpack(payload):
             raise ValueError("invalid response")
         code = str(response.get("header", {}).get("resultCode", ""))
         if code not in ("00", "0"):
-            raise ValueError("upstream rejected request")
+            raise SourceError(f"provider code {code}" if re.fullmatch(r"[0-9]{1,3}", code) else "unexpected JSON header")
         body = response.get("body")
         if not isinstance(body, dict):
             raise ValueError("missing response body")
@@ -87,7 +136,12 @@ def collect(today, key):
                 "cond[SALS_STTS_CD::EQ]": "01",
                 "cond[ROAD_NM_ADDR::LIKE]": "성남시 분당구",
             })
-            total, rows = unpack(download(f"{API}/{source}/info?{query}", 3_000_000))
+            try:
+                total, rows = unpack(download(f"{API}/{source}/info?{query}", 3_000_000, allow_xml=True))
+            except SourceError as detail:
+                raise SourceError(f"{source}: {detail}") from None
+            except (ValueError, KeyError, TypeError, AttributeError):
+                raise SourceError(f"{source}: unrecognized JSON schema") from None
             if not rows and total > (page - 1) * PAGE_SIZE:
                 raise ValueError("incomplete results")
             for row in rows:
@@ -139,8 +193,10 @@ def main():
             write(data)
             print(f"New Table: collected {len(data['places'])} public listings.")
             return
+        except SourceError as detail:
+            print(f"::warning::New Table refresh failed ({detail}).")
         except errors:
-            # Never print URLs, payloads, exception details, or the API key.
+            # Never print raw URLs, payloads, upstream details, or the API key.
             print("::warning::New Table refresh failed. Check API key and both service approvals.")
     else:
         print("::notice::NEW_TABLE_DATA_GO_KR_KEY is not configured.")
