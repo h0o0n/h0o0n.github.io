@@ -42,6 +42,133 @@
     node.type = "button";
     return node;
   }
+  function initializeStorePreviews() {
+    const map = byId("nt-village");
+    const screen = byId("nt-village-screen");
+    if (!map || !screen) return null;
+    const tray = document.createElement("div");
+    tray.className = "nt-preview-tray";
+    tray.setAttribute("role", "group");
+    tray.setAttribute("aria-label", "가게 후기 미리보기");
+    tray.hidden = true;
+    const preview = document.createElement("aside");
+    preview.id = "nt-village-preview";
+    preview.className = "nt-store-preview";
+    preview.setAttribute("aria-label", "후기 미리보기");
+    preview.hidden = true;
+    screen.before(tray);
+    screen.append(preview);
+    let options = new Map(), current = null, pinned = false;
+    const hasPreview = place => place && !place.sample && (place.note || place.body || place.photo);
+    const optionFor = target => options.get(target?.closest?.("[data-village-shop]"));
+    function clear() {
+      if (current) {
+        current.chip.setAttribute("aria-expanded", "false");
+        current.node.removeAttribute("data-review-peek");
+      }
+      current = null;
+      pinned = false;
+      preview.hidden = true;
+      preview.replaceChildren();
+    }
+    function show(option, hold = false) {
+      if (!option || dialog.open) return;
+      if (option === current) {
+        pinned = pinned || hold;
+        option.chip.setAttribute("aria-expanded", "true");
+        return;
+      }
+      clear();
+      current = option;
+      pinned = hold;
+      option.chip.setAttribute("aria-expanded", "true");
+      option.node.dataset.reviewPeek = "true";
+      const place = option.place;
+      const copy = add(preview, "div", "", "nt-store-preview-copy");
+      add(copy, "p", "방문 후기 미리보기", "nt-store-preview-label");
+      add(copy, "strong", place.name, "nt-store-preview-name");
+      if (place.note) add(copy, "p", place.note, "nt-store-preview-note");
+      if (place.body && place.body !== place.note) {
+        const chars = Array.from(place.body.trim());
+        add(copy, "p", chars.slice(0, 120).join("") + (chars.length > 120 ? "…" : ""), "nt-store-preview-excerpt");
+      }
+      if (place.photo) {
+        const photo = add(preview, "img", "", "nt-store-preview-photo");
+        photo.alt = place.name + " 방문 사진";
+        photo.loading = "lazy";
+        photo.decoding = "async";
+        photo.referrerPolicy = "no-referrer";
+        photo.addEventListener("error", () => {
+          if (current !== option) return;
+          photo.remove();
+          if (!place.note && !place.body) {
+            add(copy, "p", "사진을 불러오지 못했어요.", "nt-store-preview-excerpt");
+          }
+        }, {once:true});
+        photo.src = place.photo;
+      }
+      if (place.url) {
+        try {
+          const source = new URL(place.url);
+          if (source.protocol === "https:" && !source.port && !source.username && !source.password &&
+              ["blog.naver.com", "m.blog.naver.com"].includes(source.hostname)) {
+            const link = add(copy, "a", "네이버 원문 ↗", "nt-store-preview-source");
+            link.href = source.href;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.setAttribute("aria-label", place.name + " 네이버 후기 원문 (새 탭)");
+          }
+        } catch {}
+      }
+      preview.hidden = false;
+    }
+    map.addEventListener("nt-village-preview-shops", event => {
+      if (!Array.isArray(event.detail)) return;
+      clear();
+      options = new Map();
+      tray.replaceChildren();
+      for (const {node, place} of event.detail) {
+        if (!node || !map.contains(node) || !hasPreview(place)) continue;
+        if (!options.size) add(tray, "span", "미리보기", "nt-preview-tray-label");
+        const chip = button(tray, place.name, "nt-preview-chip");
+        chip.setAttribute("aria-controls", preview.id);
+        chip.setAttribute("aria-expanded", "false");
+        chip.setAttribute("aria-label", place.name + " 후기 미리보기");
+        const option = {node, place, chip};
+        options.set(node, option);
+        chip.addEventListener("click", () => {
+          if (current === option && pinned) clear();
+          else show(option, true);
+        });
+      }
+      tray.hidden = !options.size;
+    });
+    map.addEventListener("pointerover", event => {
+      if (event.pointerType !== "mouse" || pinned) return;
+      const option = optionFor(event.target);
+      if (option) show(option);
+      else if (event.target?.closest?.("[data-village-shop]")) clear();
+    });
+    map.addEventListener("pointerleave", () => {
+      if (!pinned && !map.contains(document.activeElement)) clear();
+    });
+    map.addEventListener("focusin", event => {
+      const option = optionFor(event.target);
+      if (!pinned && option && option.node.matches(":focus-visible")) show(option);
+    });
+    map.addEventListener("focusout", event => {
+      if (!pinned && !map.contains(event.relatedTarget)) clear();
+    });
+    map.addEventListener("keydown", event => {
+      if (event.key === "Escape" && current) {
+        clear();
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    });
+    return {clear};
+  }
+  const storePreviews = initializeStorePreviews();
   function art(parent, index, asleep = false) {
     const [base, roof, trim] = colors[index % colors.length];
     const scene = document.createElementNS(svgNS,"svg");
@@ -129,6 +256,7 @@
   }
   function open(place, trigger, edit) {
     if (!dialog.showModal) return;
+    storePreviews?.clear();
     openedBy = trigger;
     panel.replaceChildren();
     const interior = window.newTableInterior;

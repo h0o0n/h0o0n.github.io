@@ -21,6 +21,7 @@
   const initialView = new URLSearchParams(window.location.search).get("view");
   const launch = new URLSearchParams(window.location.search).has("launch");
   let limit = batch, view = launch || initialView === "reviews" ? "reviews" : "discover", region = "", regionSignature = "";
+  let packageIntro;
   if (launch) {
     document.documentElement.classList.add("nt-game-launch");
     const toggle = byId("nt-pocket-toggle"), pocket = byId("nt-pocket");
@@ -30,12 +31,7 @@
       pocket.hidden = !pocket.hidden;
       toggle.setAttribute("aria-expanded",String(!pocket.hidden));
     });
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const boot = byId("nt-boot");
-      boot.hidden = false;
-      const finish = () => { boot.hidden = true; };
-      setTimeout(finish, 950);
-    }
+    packageIntro = window.newTableTitle?.launch();
   }
   for (const tab of tabs) tab.setAttribute("aria-pressed", String(tab.dataset.view === view));
   let recent = null, archive = null, archivePromise = null;
@@ -376,6 +372,9 @@
   }).catch(() => {
     visitCount.textContent = "–";
     reviewState = "failed";
-  }).finally(render);
+  }).finally(() => {
+    render();
+    packageIntro?.ready(reviewState);
+  });
   render();
 })();
