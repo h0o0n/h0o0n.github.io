@@ -1,0 +1,20 @@
+---
+title: 신상맛집
+icon: fas fa-utensils
+order: 5
+permalink: /new-table/
+layout: page
+---
+
+<section id="new-table" data-source="{{ '/assets/new-table/places.json' | relative_url }}">
+  <p>분당에서 최근 30일 안에 인허가를 받은 식당과 카페를 모아 봅니다. 인허가일과 실제 오픈일은 다를 수 있어요.</p>
+  <div class="nt-controls">
+    <label>가게 이름 또는 주소<input id="nt-search" type="search" placeholder="예: 정자동" autocomplete="off"></label>
+    <label>종류<select id="nt-kind"><option value="">전체</option><option value="restaurant">식당</option><option value="cafe">카페</option></select></label>
+  </div>
+  <p id="nt-status" role="status" aria-live="polite"></p>
+  <ul id="nt-list"></ul>
+  <noscript>목록을 보려면 JavaScript를 켜 주세요.</noscript>
+</section>
+<link rel="stylesheet" href="{{ '/assets/new-table/new-table.css' | relative_url }}">
+<script defer src="{{ '/assets/new-table/new-table.js' | relative_url }}"></script>
