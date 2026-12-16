@@ -7,6 +7,12 @@ layout: blog
 ---
 
 <section id="new-table" data-source="{{ '/assets/new-table/places.json' | relative_url }}" data-archive="{{ '/assets/new-table/all-places.json' | relative_url }}" data-reviews="{{ '/assets/new-table/reviews.json' | relative_url }}">
+  <div id="nt-boot" class="nt-boot" hidden role="status">
+    <div class="nt-boot-mark" aria-hidden="true"><i></i><i></i><i></i></div>
+    <p>H0O0N / FOOD TRAIL</p>
+    <strong>신상맛집</strong>
+    <span>마을을 불러오는 중</span>
+  </div>
   <header class="nt-expedition" id="nt-discovery-header">
     <div class="nt-masthead">
       <span class="nt-zone">BUNDANG / FOOD QUEST</span>
@@ -25,12 +31,15 @@ layout: blog
       <button type="button" data-view="discover" aria-pressed="true">맛집 발견</button>
       <button type="button" data-view="reviews" aria-pressed="false">방문 기록</button>
     </div>
+    <button type="button" class="nt-pocket-toggle" id="nt-pocket-toggle" aria-expanded="false" aria-controls="nt-pocket" hidden>수첩</button>
+    <div id="nt-pocket" class="nt-pocket">
     <label class="nt-search">
       <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="4.8" stroke="currentColor" stroke-width="1.6"/><path d="m12 12 4.4 4.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
       <span class="nt-label">가게 이름 또는 주소</span><input id="nt-search" type="search" placeholder="가게 이름 또는 주소 검색" autocomplete="off">
     </label>
     <button type="button" class="nt-manage" id="nt-review-mode" aria-pressed="false" hidden>후기 관리</button>
     <button type="button" id="nt-manual-review" class="nt-manage" hidden>다른 도시 후기 등록</button>
+    </div>
     <p id="nt-status" role="status" aria-live="polite"></p>
   </div>
 
@@ -40,7 +49,32 @@ layout: blog
       <span id="nt-town-score" class="nt-town-score"></span>
     </header>
     <div id="nt-town-cities" class="nt-town-cities" role="group" aria-label="도시 선택"></div>
-    <ul id="nt-town-street" class="nt-town-street" aria-label="방문한 가게"></ul>
+    <div id="nt-village" class="nt-village" hidden>
+      <div class="nt-village-screen" id="nt-village-screen" aria-label="픽셀 마을">
+        <canvas id="nt-village-canvas" width="384" height="224" tabindex="0" aria-label="마을 산책" aria-describedby="nt-village-keys"></canvas>
+        <div id="nt-village-doors" class="nt-village-doors"></div>
+        <span class="nt-village-inset" aria-hidden="true"></span>
+      </div>
+      <div class="nt-village-console">
+        <div class="nt-village-pad" role="group" aria-label="캐릭터 이동">
+          <button type="button" data-step="up" aria-label="위로 이동">▲</button>
+          <button type="button" data-step="left" aria-label="왼쪽으로 이동">◀</button>
+          <button type="button" data-step="down" aria-label="아래로 이동">▼</button>
+          <button type="button" data-step="right" aria-label="오른쪽으로 이동">▶</button>
+        </div>
+        <p id="nt-village-keys">길을 눌러 걷고, 가게를 눌러 들어가요. <span>방향키 이동 · Enter 입장</span></p>
+        <button type="button" id="nt-village-enter" class="nt-village-enter" disabled>들어가기 ↵</button>
+      </div>
+      <div id="nt-village-pages" class="nt-village-pages" hidden>
+        <button type="button" id="nt-village-prev" aria-label="이전 골목">←</button>
+        <span id="nt-village-block"></span>
+        <button type="button" id="nt-village-next" aria-label="다음 골목">→</button>
+      </div>
+    </div>
+    <details id="nt-town-directory" class="nt-town-directory">
+      <summary>가게 목록</summary>
+      <ul id="nt-town-street" class="nt-town-street" aria-label="방문한 가게"></ul>
+    </details>
     <div id="nt-town-empty" class="nt-town-empty" hidden>
       <div id="nt-town-scenery" aria-hidden="true"></div>
       <p id="nt-town-empty-label"></p>
@@ -80,7 +114,9 @@ layout: blog
   </dialog>
   <noscript>목록을 보려면 JavaScript를 켜 주세요.</noscript>
 </section>
-<link rel="stylesheet" href="{{ '/assets/new-table/new-table.css' | relative_url }}?v=visit-town-2">
-<link rel="stylesheet" href="{{ '/assets/new-table/visit-town.css' | relative_url }}?v=visit-town-2">
-<script defer src="{{ '/assets/new-table/visit-town.js' | relative_url }}?v=visit-town-2"></script>
-<script defer src="{{ '/assets/new-table/new-table.js' | relative_url }}?v=visit-town-2"></script>
+<link rel="stylesheet" href="{{ '/assets/new-table/new-table.css' | relative_url }}?v=trail-1">
+<link rel="stylesheet" href="{{ '/assets/new-table/visit-town.css' | relative_url }}?v=trail-1">
+<link rel="stylesheet" href="{{ '/assets/new-table/village.css' | relative_url }}?v=trail-1">
+<script defer src="{{ '/assets/new-table/village.js' | relative_url }}?v=trail-1"></script>
+<script defer src="{{ '/assets/new-table/visit-town.js' | relative_url }}?v=trail-1"></script>
+<script defer src="{{ '/assets/new-table/new-table.js' | relative_url }}?v=trail-1"></script>

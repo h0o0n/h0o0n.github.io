@@ -11,7 +11,24 @@
   const tabs = [...root.querySelectorAll("[data-view]")];
   const batch = 50, day = 86400000, datePattern = /^\d{4}-\d{2}-\d{2}$/;
   const initialView = new URLSearchParams(window.location.search).get("view");
-  let limit = batch, view = initialView === "reviews" ? "reviews" : "discover", region = "", regionSignature = "";
+  const launch = new URLSearchParams(window.location.search).has("launch");
+  let limit = batch, view = launch || initialView === "reviews" ? "reviews" : "discover", region = "", regionSignature = "";
+  if (launch) {
+    document.documentElement.classList.add("nt-game-launch");
+    const toggle = byId("nt-pocket-toggle"), pocket = byId("nt-pocket");
+    toggle.hidden = false;
+    pocket.hidden = true;
+    toggle.addEventListener("click", () => {
+      pocket.hidden = !pocket.hidden;
+      toggle.setAttribute("aria-expanded",String(!pocket.hidden));
+    });
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const boot = byId("nt-boot");
+      boot.hidden = false;
+      const finish = () => { boot.hidden = true; };
+      setTimeout(finish, 950);
+    }
+  }
   for (const tab of tabs) tab.setAttribute("aria-pressed", String(tab.dataset.view === view));
   let recent = null, archive = null, archivePromise = null;
   let reviews = [], reviewState = "loading";

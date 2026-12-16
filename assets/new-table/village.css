@@ -1,0 +1,73 @@
+/* Visit journal program shell and original pixel-art village. */
+.nt-game-launch{background:#efe2bc}
+.nt-game-launch body.mac-content-page{background:#efe2bc!important;color:#433d30}
+.nt-game-launch #content.site-main{width:100%;max-width:none;margin:0;padding:0!important}
+.nt-game-launch #content>.page-title{display:none}
+.nt-game-launch #new-table{position:relative;max-width:none;padding:0;background:#f0e3bc;min-height:100dvh}
+.nt-game-launch #new-table .nt-controls{border-radius:0;margin:0;border:0;border-bottom:1px solid #b3996c;background:#f4e7bf;box-shadow:none;--mac-muted:#655c46;color:#433d30}
+.nt-game-launch #new-table :is(.nt-view button,.nt-search input,.nt-manage){color:#4f4533}
+.nt-game-launch #new-table .nt-view button[aria-pressed=true]{background:#53634a;color:#fff3d4}
+.nt-game-launch #new-table .nt-search{background:#fff3d4;border-color:#cfb889}
+.nt-game-launch #new-table .nt-search input::placeholder{color:#746449}
+.nt-game-launch #new-table .nt-view{background:#e5d6aa;border-color:#c7af7e}
+.nt-game-launch #new-table .nt-manage{border-color:#b49a6b;background:#f7eac3}
+.nt-game-launch #new-table .nt-footnote{padding:0 12px 12px}
+.nt-game-launch #new-table .nt-expedition{margin:10px 10px 0}
+.nt-game-launch #new-table #nt-list{padding:0 10px}
+#new-table #nt-town{--ink:#40392e;--muted:#665842;--gold:#684f31;--pink:#81584b;--edge:#b9a071;
+  overflow:visible;background:#f0e3bc;border:2px solid #c4ab78;border-radius:5px;box-shadow:0 3px #96794d38;padding:clamp(9px,2.5vw,20px)}
+.nt-game-launch #new-table #nt-town{border:0;border-radius:0;box-shadow:none}
+#new-table #nt-town::before{display:none}
+#new-table #nt-town .nt-town-head{flex-direction:row;align-items:center;margin-bottom:10px}
+#new-table #nt-town-title{font-size:clamp(1.25rem,4.8vw,2.2rem)}
+#new-table #nt-town .nt-town-kicker{color:#826246;margin-bottom:3px}
+#new-table #nt-town .nt-town-score{background:#e5d1a3;border-color:#be9e6a;color:#5b4b37;max-width:45%;white-space:normal;text-align:right}
+#new-table #nt-town .nt-town-cities{gap:5px;margin-bottom:9px}
+#new-table #nt-town :is(.nt-town-city,.nt-town-more){color:#574833;background:#f8edca;border-color:#b99e70;box-shadow:0 2px #a78e5a31;min-height:36px}
+#new-table #nt-town .nt-town-city[aria-pressed=true]{background:#52674a;color:#fff0c9;border-color:#3d5038}
+#new-table #nt-town :is(.nt-town-city,.nt-town-more,.nt-town-door):focus-visible{outline-color:#375f54}
+#new-table .nt-village{max-width:960px;margin:auto}
+.nt-village-screen{position:relative;overflow:hidden;isolation:isolate;background:#a1b576;border:3px solid #67543c;box-shadow:0 2px #a68a5b;line-height:0}
+.nt-village-screen canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:manipulation}
+.nt-village-screen canvas:focus-visible{outline:3px solid #fff1bf;outline-offset:-4px}
+.nt-village-inset{position:absolute;inset:0;box-shadow:inset 0 0 0 2px #f5dc9b76;pointer-events:none}
+.nt-village-doors{position:absolute;inset:0;pointer-events:none}
+.nt-village-shop{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;max-width:23%;min-height:25px;overflow:visible;
+  padding:3px 5px;border:1px solid #65452e;border-radius:2px;background:#fbebbb;color:#543923;font-family:inherit;font-size:clamp(8px,2vw,13px);font-weight:800;line-height:1.15;text-align:center;
+  box-shadow:0 2px #745c3c9c;cursor:pointer;white-space:normal;overflow-wrap:anywhere;touch-action:manipulation}
+.nt-village-shop::after{content:"";position:absolute;inset:-8px -4px -11px}
+.nt-village-shop:is(:hover,:focus-visible,.is-near){background:#fff7df;outline:2px solid #765734;outline-offset:1px}
+.nt-village-console{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:7px 0 0}
+.nt-village-pad{display:flex;gap:3px;flex:none}
+#new-table .nt-village-console p{margin:0;color:#675739;font-size:.7rem;line-height:1.25}
+.nt-village-console p span{display:block;opacity:.84}
+.nt-village-console button,.nt-village-pages button{appearance:none;min-width:34px;min-height:42px;border:1px solid #ad9162;background:#f7eac3;color:#54452e;font-weight:800;cursor:pointer;border-radius:3px;touch-action:manipulation}
+.nt-village-console button:focus-visible,.nt-village-pages button:focus-visible{outline:2px solid #375f54}
+.nt-village-console .nt-village-enter{min-width:76px;padding:0 6px;background:#52674a;border-color:#3d5338;color:#fff1cc;flex:none;font-size:.76rem}
+.nt-village-console button:disabled,.nt-village-pages button:disabled{opacity:.5;cursor:default}
+.nt-village-pages{display:flex;justify-content:center;align-items:center;gap:8px;color:#574833;font-size:.8rem;margin-top:4px}
+.nt-town-directory{margin-top:9px;color:#5f5038;font-size:.78rem}
+.nt-town-directory summary{width:max-content;min-height:32px;cursor:pointer;padding-block:5px}
+#new-table #nt-town .nt-town-door{background:#e9d4a8;border-color:#bda270;color:#473629}
+#new-table #nt-town .nt-town-store{background:#b3bd85}
+#new-table #nt-town .nt-town-sign strong{color:#473629}
+#new-table #nt-town .nt-town-empty{border-color:#b59b68;background:#e8d5ab}
+#new-table .nt-boot{position:absolute;inset:0;z-index:5;min-height:100%;display:grid;place-content:center;justify-items:center;gap:5px;text-align:center;
+  color:#f9e9b9;background:radial-gradient(ellipse at 50% 66%,#435744,#21392e 73%);animation:trail-splash .95s both;pointer-events:none}
+#new-table .nt-boot p{font:700 .63rem/1 ui-monospace,monospace;letter-spacing:.27em;margin:10px 0 0;color:#d9c391}
+.nt-boot strong{color:#fbebbf;font-size:clamp(2rem,7vw,3.5rem);line-height:1.2;letter-spacing:-.08em;text-shadow:3px 3px #243728}
+.nt-boot span{color:#e0cd9e;font-size:.72rem;margin-top:6px}
+.nt-boot-mark{display:flex;align-items:end;gap:4px}
+.nt-boot-mark i{display:block;width:10px;height:9px;background:#d0aa68;box-shadow:2px 2px #172c23}
+.nt-boot-mark i:nth-child(2){height:14px;background:#ead293}
+.nt-boot-mark i:nth-child(3){height:9px;background:#c78665}
+@keyframes trail-splash{0%{opacity:1}75%{opacity:1}100%{opacity:0}}
+@media(max-width:420px){.nt-village-console{display:grid;grid-template-columns:1fr auto;gap:3px 6px}.nt-village-console p{grid-column:1/-1;grid-row:2}.nt-village-console button{min-width:44px}.nt-village-console p span{display:none}.nt-village-shop{font-size:.61rem}}
+@media(prefers-reduced-motion:reduce){#new-table .nt-boot{animation:none;display:none}}
+
+#new-table .nt-pocket{display:contents}
+#new-table .nt-pocket-toggle{appearance:none;margin-left:auto;padding:6px 13px;border:1px solid #b69968;
+  background:#fbefc7;color:#554835;border-radius:4px;min-height:35px;cursor:pointer;font-family:inherit;font-weight:750}
+#new-table .nt-pocket-toggle[aria-expanded=true]{background:#52674a;border-color:#3d5338;color:#fff1cc}
+.nt-game-launch #new-table .nt-pocket{display:flex;flex-basis:100%;align-items:center;flex-wrap:wrap;gap:7px;border-top:1px solid #cbb487;padding-top:7px}
+.nt-game-launch #new-table .nt-pocket .nt-search{flex:1 1 210px}
