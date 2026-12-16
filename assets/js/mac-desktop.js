@@ -19,27 +19,6 @@
   appearance?.addEventListener('click', () => window.DesktopAppearance?.toggle());
   window.addEventListener('desktop-appearance', paintAppearance);
   paintAppearance();
-  const wall = desktop.querySelector('.mac-wallpaper');
-  const fine = matchMedia('(hover:hover) and (pointer:fine)');
-  let pointerFrame = 0;
-  function shift(dx,dy) {
-    if (!wall) return;
-    window.cancelAnimationFrame(pointerFrame);
-    pointerFrame = window.requestAnimationFrame(() => {
-      wall.style.setProperty('--scene-x',(dx*4).toFixed(2)+'px');
-      wall.style.setProperty('--scene-y',(dy*3).toFixed(2)+'px');
-      wall.style.setProperty('--shore-x',(dx*13).toFixed(2)+'px');
-      wall.style.setProperty('--shore-y',(dy*9).toFixed(2)+'px');
-    });
-  }
-  desktop.addEventListener('pointermove', event => {
-    if (!fine.matches || reducedMotion.matches || event.pointerType !== 'mouse') return;
-    if (!event.target.closest('.mac-window,.mac-dock,.mac-menubar') && event.buttons===0) {
-      shift(event.clientX / Math.max(1,desktop.clientWidth)-.5,event.clientY / Math.max(1,desktop.clientHeight)-.5);
-    }
-  },{passive:true});
-  desktop.addEventListener('pointerleave',()=>shift(0,0));
-  reducedMotion.addEventListener('change',()=>shift(0,0));
   let selected = null, active = null, z = 20;
   const clock = document.getElementById('mac-clock');
   const dateFormat = new Intl.DateTimeFormat('ko-KR', { month:'numeric', day:'numeric', weekday:'short' });
@@ -442,6 +421,14 @@
     const key = { '#calculator':'calculator', '#finder':'finder', '#new-table':'restaurant' }[location.hash];
     if (key) open(key, null, { focus });
   }
-  window.addEventListener('hashchange', () => checkHash(true));
+  const missionApi = window.mountDesktopMission?.({
+    desktop, dock, windows, closeMenus, open, cancelMinimize, reducedMotion,
+    active:() => active
+  });
+  window.addEventListener('hashchange', () => {
+    if (missionApi?.isOpen()) {
+      missionApi.close().then(() => checkHash(true));
+    } else checkHash(true);
+  });
   checkHash();
 })();

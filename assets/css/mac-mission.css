@@ -1,0 +1,62 @@
+.mission-shade{
+  position:absolute;inset:0;z-index:9001;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 12%,#243c65a6,#102138dd 78%);
+  backdrop-filter:blur(13px) saturate(.8)
+}
+.mac-window.mission-preview{
+ z-index:9002!important;transform-origin:top left;pointer-events:none;
+ box-shadow:0 11px 35px #040e26ac;will-change:transform,opacity
+}
+.mission-panel{
+ position:absolute;inset:0;z-index:9003;color:#eff5ff;
+ padding:clamp(18px,5vh,55px) clamp(14px,6vw,90px) 22px;
+ display:flex;flex-direction:column;align-items:stretch;overflow:auto;
+ font-family:var(--mac-font,system-ui,sans-serif)
+}
+.mission-header{width:min(100%,1180px);margin:0 auto 12px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.mission-header h2{margin:0;font-size:clamp(22px,3vw,34px);letter-spacing:-.052em}
+#mission-summary{color:#c6d6ef;font-size:12px;margin:4px 0 0}
+#mission-close{background:#76a3e136;color:#f8fbff;border:1px solid #dbeaff59;border-radius:50%;width:42px;height:42px;font:22px/1 system-ui;flex-shrink:0}
+#mission-close:hover,.mission-empty button:hover{background:#a0c4ff55}
+.mission-grid{
+ width:min(100%,1180px);margin:0 auto;
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 15px;
+}
+.mission-grid[data-count="1"]{grid-template-columns:minmax(0,1fr);max-width:790px}
+.mission-grid[data-count="5"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mission-card{
+ display:grid;gap:4px;min-width:0;text-align:left;background:transparent;
+ color:#edf5ff;border:1px solid transparent;border-radius:12px;padding:4px;
+}
+.mission-card:hover,.mission-card:focus-visible{border-color:#9ec6ffcc;background:#a6caff10}
+.mission-plate{display:block;width:100%;height:clamp(90px,28vh,253px);border-radius:9px;border:1px solid #b5cfff46}
+[data-count="1"] .mission-plate{height:min(54vh,450px)}
+[data-count="5"] .mission-plate{height:clamp(85px,24vh,221px)}
+.mission-caption{display:flex;align-items:center;gap:6px;min-height:26px;padding:1px 4px;color:#f2f6ff}
+.mission-glyph{color:#a9d3ff;background:#92bbf12b;border:1px solid #c2dbff59;flex:0 0 21px;height:21px;display:grid;place-items:center;border-radius:5px;font-size:13px}
+.mission-app-name{font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mission-min-label{margin-left:auto;font-size:9px;white-space:nowrap;color:#bdd4f4}
+.mission-empty{display:flex;gap:8px;flex-wrap:wrap;width:min(100%,1180px);margin:24px auto}
+.mission-empty button{padding:10px 12px;min-height:42px;color:#fff;border:1px solid #dbeaff59;background:#76a3e136;border-radius:8px;font-size:13px;font-weight:650}
+.mission-exiting{pointer-events:none}
+.mission-exiting .mission-grid,.mission-exiting .mission-header{opacity:0;transition:opacity .14s ease}
+@media(max-width:600px){
+ .mission-panel{padding:16px 8px}.mission-header{padding-inline:5px}
+ .mission-grid,.mission-grid[data-count="5"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .mission-grid[data-count="1"]{grid-template-columns:minmax(0,1fr)}
+ .mission-plate,[data-count="5"] .mission-plate{height:clamp(85px,21vh,152px)}
+ [data-count="1"] .mission-plate{height:53vh}
+ .mission-caption{gap:3px;padding-inline:0}.mission-app-name{font-size:11px}.mission-min-label{display:none}
+}
+@media(max-width:460px){.mac-dock a,.mac-dock button{width:clamp(31px,calc((100vw - 45px)/7),40px)}.mac-dock svg{width:100%;height:auto}}
+@media(prefers-reduced-motion:reduce){.mission-exiting .mission-grid,.mission-exiting .mission-header{transition:none}}
+
+.mac-window.mission-target{z-index:9003!important}
+@media(min-width:1000px){
+ .mission-grid[data-count="2"],.mission-grid[data-count="3"]{margin-top:clamp(35px,8vh,90px)}
+ .mission-grid[data-count="3"]{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+ .mission-grid[data-count="2"] .mission-plate,.mission-grid[data-count="3"] .mission-plate{height:min(42vh,330px)}
+ .mission-card:not(:hover):not(:focus-visible) .mission-plate{border-color:transparent}
+ .mission-caption{justify-content:center}
+ .mission-min-label{margin-left:3px}
+}
