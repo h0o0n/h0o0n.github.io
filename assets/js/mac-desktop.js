@@ -63,7 +63,7 @@
   }
   function maximize(w) {
     const on = w.node.classList.toggle('is-max');
-    w.node.querySelector('[data-control=max]').setAttribute('aria-pressed', String(on));
+    w.node.querySelector('[data-control=max]')?.setAttribute('aria-pressed', String(on));
     if (!on) keepVisible(w.node);
   }
   function hide(w, mode, returnFocus = false) {
@@ -72,7 +72,7 @@
     if (mode === 'close') {
       w.open = false;
       w.node.classList.remove('is-max');
-      w.node.querySelector('[data-control=max]').setAttribute('aria-pressed','false');
+      w.node.querySelector('[data-control=max]')?.setAttribute('aria-pressed','false');
     }
     refresh();
     if (returnFocus) {
@@ -217,8 +217,6 @@
     event.preventDefault();
     document.getElementById('browser-title').textContent = link.dataset.post;
     document.getElementById('mac-article-address').textContent = url.pathname;
-    const tab = document.getElementById('mac-article-tab');
-    tab.href = url.href; tab.hidden = false;
     const article = document.querySelector('#mac-browser iframe');
     if (link.dataset.previewMarkup) {
       article.srcdoc = link.dataset.previewMarkup;

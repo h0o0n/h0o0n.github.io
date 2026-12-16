@@ -1,0 +1,22 @@
+<!-- Preserve full navigation on normal visits; omit it inside desktop windows. -->
+<script>
+  if (window.self !== window.top && window.name === 'h0o0n-desktop-content') {
+    document.documentElement.classList.add('mac-embedded-page');
+  }
+</script>
+<style>
+  .mac-embedded-page .site-header,
+  .mac-embedded-page .site-footer,
+  .mac-embedded-page #sidebar,
+  .mac-embedded-page #topbar-wrapper,
+  .mac-embedded-page #panel-wrapper,
+  .mac-embedded-page #mask,
+  .mac-embedded-page #back-to-top,
+  .mac-embedded-page body > footer { display: none !important; }
+  .mac-embedded-page #main-wrapper { margin: 0 !important; }
+  .mac-embedded-page #main { max-width: 100% !important; padding-top: 0 !important; }
+  .mac-embedded-page .site-main { padding-block: clamp(18px, 4vw, 28px) 30px; }
+  .mac-embedded-page #core-wrapper, .mac-embedded-page #tail-wrapper {
+    flex: 0 0 100%; max-width: 100%;
+  }
+</style>
