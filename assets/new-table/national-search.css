@@ -1,0 +1,14 @@
+#new-table .nt-national{padding:16px;border:1px solid var(--mac-border,#b8a47b);border-radius:6px;background:var(--mac-toolbar,#f5e9cc);color:var(--mac-ink,#463a2b)}
+#new-table .nt-national h2{margin-top:0}
+#nt-national-form{display:grid;grid-template-columns:1fr 1fr 1fr auto auto;gap:8px;align-items:end}
+#nt-national-form label{display:grid;gap:4px;min-width:0;font-size:.84rem}
+#nt-national :is(input,select,button){min-height:42px;min-width:0;color:inherit;background:var(--mac-surface,#fff8e6);border:1px solid var(--mac-border,#b5a27a);border-radius:4px;padding:5px 8px;font:inherit}
+#nt-national-form button{background:#53664c;color:#fff2d2;font-weight:700}
+#nt-national .nt-national-hint,#nt-national-status{font-size:.84rem}
+#nt-national-results{list-style:none;padding:0;margin:0;display:grid;gap:7px}
+#nt-national-results .nt-national-card{padding:9px;border:1px solid var(--mac-border,#b5a27a);display:grid;grid-template-columns:1fr auto;gap:4px 8px}
+#nt-national-results p{grid-column:1;margin:0;overflow-wrap:anywhere}
+#nt-national-results small{grid-column:1}
+#nt-national-results a{grid-column:2;grid-row:1/4;align-self:center}
+#nt-national-more{margin-top:9px}
+@media(max-width:540px){#nt-national-form{grid-template-columns:1fr 1fr}}
