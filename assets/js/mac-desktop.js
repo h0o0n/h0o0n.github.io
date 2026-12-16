@@ -16,7 +16,12 @@
     appearance?.setAttribute('aria-pressed', String(night));
     if (appearance) appearance.title = night ? '낮 모드로 전환' : '밤 모드로 전환';
   }
-  appearance?.addEventListener('click', () => window.DesktopAppearance?.toggle());
+  appearance?.addEventListener('click', () => {
+    window.DesktopAppearance?.toggle();
+    const trigger = appearance.closest('.mac-menu')?.querySelector('summary');
+    closeMenus();
+    trigger?.focus({preventScroll:true});
+  });
   window.addEventListener('desktop-appearance', paintAppearance);
   paintAppearance();
   let selected = null, active = null, z = 20;
@@ -107,7 +112,7 @@
       hide(w,'min',focus);
       return;
     }
-    const target = dock.querySelector('[data-dock="'+w.node.dataset.window+'"]') || dock.querySelector('[data-desktop]');
+    const target = dock.querySelector('[data-dock="'+w.node.dataset.window+'"]');
     const a = w.node.getBoundingClientRect(), b = target?.getBoundingClientRect();
     if (!b || !a.width || !a.height) { hide(w,'min',focus); return; }
     const shrink = mobile.matches ? .09 : .045;
@@ -305,7 +310,7 @@
     closeMenus();
     windows.forEach(w => { cancelMinimize(w); w.node.hidden = true; });
     select(null); refresh();
-    const focus = button.closest('.mac-popover') ? dock.querySelector('[data-desktop]') : button;
+    const focus = button.closest('.mac-menu')?.querySelector('summary') || button;
     focus?.focus({preventScroll:true});
   }));
   desktop.querySelector('[data-selected-open]').addEventListener('click', () => {
@@ -318,12 +323,12 @@
     operate(w, action, true);
     if (action === 'max' && w) w.node.querySelector('h2').focus({preventScroll:true});
   }));
-  desktop.querySelector('[data-restore]').addEventListener('click', () => {
+  desktop.querySelectorAll('[data-restore]').forEach(button => button.addEventListener('click', () => {
     closeMenus(); const last = [...windows.values()].filter(w => w.open).sort((a,b) => a.z-b.z);
     if (!last.length) return;
     if (mobile.matches) open(last.at(-1).node.dataset.window);
     else last.forEach(w => open(w.node.dataset.window));
-  });
+  }));
   desktop.addEventListener('pointerdown', event => {
     if (!event.target.closest('.mac-menu')) closeMenus();
     if (event.target.matches('.mac-wallpaper') || event.target === desktop) select(null);
@@ -421,14 +426,6 @@
     const key = { '#calculator':'calculator', '#finder':'finder', '#new-table':'restaurant' }[location.hash];
     if (key) open(key, null, { focus });
   }
-  const missionApi = window.mountDesktopMission?.({
-    desktop, dock, windows, closeMenus, open, cancelMinimize, reducedMotion,
-    active:() => active
-  });
-  window.addEventListener('hashchange', () => {
-    if (missionApi?.isOpen()) {
-      missionApi.close().then(() => checkHash(true));
-    } else checkHash(true);
-  });
+  window.addEventListener('hashchange', () => checkHash(true));
   checkHash();
 })();
