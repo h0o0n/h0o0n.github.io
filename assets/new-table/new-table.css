@@ -30,3 +30,8 @@
 #new-table .nt-date,#new-table .nt-address{font-size:10px}
 #new-table .nt-map{min-height:32px}
 }
+
+#new-table .nt-more{display:block;margin:12px auto 0;min-height:36px;padding:6px 13px;border:1px solid var(--mac-border,#d9e2ef);border-radius:var(--mac-control,9px);background:var(--mac-white,#fff);color:var(--mac-blue,#1462b9);font:600 12px var(--mac-font,system-ui,sans-serif);cursor:pointer}
+#new-table .nt-more[hidden]{display:none}
+#new-table .nt-more:hover{background:var(--mac-blue-fill,#e2eefc)}
+#new-table .nt-more:focus-visible{outline:2px solid var(--mac-focus,#096ad2);outline-offset:2px}
