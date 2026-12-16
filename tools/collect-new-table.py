@@ -120,11 +120,11 @@ def normalize(item, kind, start, today):
     return None
 
 
-def collect(today, key):
+def collect(today, key, sources=SOURCES):
     start = today - dt.timedelta(days=29)
     datearg = lambda day: day.strftime("%Y%m%d")
     places = {}
-    for source, kind in SOURCES:
+    for source, kind in sources:
         for page in range(1, 21):
             query = urlencode({
                 "serviceKey": unquote(key),
@@ -188,20 +188,34 @@ def main():
     key = os.environ.get("NEW_TABLE_DATA_GO_KR_KEY", "").strip()
     errors = (OSError, URLError, ValueError, KeyError, TypeError, AttributeError)
     if key:
-        try:
-            data = collect(today, key)
-            write(data)
-            print(f"New Table: collected {len(data['places'])} public listings.")
+        available, missing, places = [], [], []
+        for source, kind in SOURCES:
+            try:
+                data = collect(today, key, ((source, kind),))
+                places.extend(data["places"])
+                available.append(kind)
+            except SourceError as detail:
+                missing.append(kind)
+                print(f"::warning::New Table source failed ({detail}).")
+            except errors:
+                missing.append(kind)
+                print(f"::warning::New Table source failed ({source}: collection error).")
+        if available:
+            if missing:
+                try:
+                    previous = prior_snapshot(today)
+                    places.extend(p for p in previous["places"] if p["kind"] in missing)
+                except errors:
+                    pass
+            write(dict(updatedAt=today.isoformat(), places=places, unavailableSources=missing))
+            print(f"New Table: published {len(places)} public listings; {len(available)}/2 sources refreshed.")
             return
-        except SourceError as detail:
-            print(f"::warning::New Table refresh failed ({detail}).")
-        except errors:
-            # Never print raw URLs, payloads, upstream details, or the API key.
-            print("::warning::New Table refresh failed. Check API key and both service approvals.")
     else:
         print("::notice::NEW_TABLE_DATA_GO_KR_KEY is not configured.")
     try:
-        write(prior_snapshot(today))
+        snapshot = prior_snapshot(today)
+        snapshot["unavailableSources"] = [kind for _, kind in SOURCES]
+        write(snapshot)
         print("New Table: retained the last published snapshot.")
     except errors:
         print("::notice::No valid previous snapshot; using the checked-in empty state.")

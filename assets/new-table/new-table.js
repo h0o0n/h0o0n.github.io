@@ -23,6 +23,7 @@
   };
   let places = [];
   let updated = "";
+  let unavailable = [];
   function render() {
     const query = normalize(search.value);
     const today = todayKST();
@@ -44,7 +45,8 @@
       link.href = "https://map.naver.com/p/search/" + encodeURIComponent(place.name + " " + (place.address || "분당구"));
     }
     list.replaceChildren(body);
-    const suffix = updated ? " · 업데이트 " + updated : "";
+    const notice = unavailable.length ? " · " + unavailable.map((key) => labels[key]).join("·") + " 최신 데이터 미수신" : "";
+    const suffix = (updated ? " · 업데이트 " + updated : "") + notice;
     status.textContent = filtered.length ? filtered.length + "곳" + suffix :
       !updated && !places.length ? "아직 인허가 데이터가 연결되지 않았어요." :
       !recent.length ? "최근 30일 내 인허가된 곳이 없어요." + suffix :
@@ -56,6 +58,7 @@
     .then((data) => {
       if (!data || !Array.isArray(data.places)) throw new Error("Invalid data shape");
       updated = Number.isFinite(toDate(data.updatedAt)) ? data.updatedAt : "";
+      unavailable = Array.isArray(data.unavailableSources) ? data.unavailableSources.filter((key) => ["restaurant", "cafe"].includes(key)) : [];
       places = data.places.filter((p) => p && typeof p.name === "string" && p.name.trim() &&
         typeof p.address === "string" && ["restaurant", "cafe"].includes(p.kind) &&
         Number.isFinite(toDate(p.permitDate)))
