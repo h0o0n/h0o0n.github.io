@@ -1,90 +1,90 @@
 ---
-layout: blog
 ---
-{% assign pinned = site.posts | where: "pin", "true" %}
-{% assign default = site.posts | where_exp: "item", "item.pin != true and item.hidden != true" %}
+{% assign desktop_posts = site.posts | where_exp: "item", "item.hidden != true" %}
+<!doctype html>
+<html lang="{{ site.lang | default: 'ko-KR' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  {% seo %}
+  {% include favicons.html %}
+  <link rel="stylesheet" href="{{ '/assets/css/mac-desktop.css' | relative_url }}">
+</head>
+<body class="mac-page">
+  <a class="mac-skip" href="#mac-dock">Dock으로 이동</a>
+  <main id="mac-desktop" aria-label="h0o0n 바탕화면">
+    <header class="mac-menubar">
+      <nav aria-label="상단 메뉴 막대">
+        <details id="mac-system-menu" class="mac-menu">
+          <summary class="mac-brand" aria-label="시스템 메뉴">⌘</summary>
+          <div class="mac-popover"><button type="button" data-open="about">이 바탕화면에 관하여</button><button type="button" data-desktop>바탕화면 보기</button></div>
+        </details>
+        <span id="mac-active-name">Finder</span>
+        <details class="mac-menu mac-wide-menu"><summary>파일</summary><div class="mac-popover"><button type="button" data-open="finder">글 보관함 열기</button><button type="button" data-selected-open>선택한 항목 열기</button><button type="button" data-current="close">현재 창 닫기</button></div></details>
+        <details class="mac-menu mac-wide-menu"><summary>이동</summary><div class="mac-popover"><button type="button" data-open="restaurant">신상맛집</button><button type="button" data-open="calculator">휴대폰 총비용 계산기</button><button type="button" data-desktop>바탕화면</button></div></details>
+        <details class="mac-menu mac-wide-menu"><summary>윈도우</summary><div class="mac-popover"><button type="button" data-current="min">최소화</button><button type="button" data-current="max">확대 / 복원</button><button type="button" data-restore>열려 있는 창 복원</button></div></details>
+      </nav>
+      <div class="mac-system"><span class="mac-workspace">h0o0n / desk</span><time id="mac-clock"></time></div>
+    </header>
+    <div class="mac-wallpaper" aria-hidden="true"></div>
+    <ul class="mac-desktop-icons" aria-label="바탕화면 폴더">
+      <li><a class="mac-icon" href="#finder" data-desktop-icon="finder" title="두 번 클릭하여 글 보관함 열기"><svg viewBox="0 0 84 68" fill="none" aria-hidden="true"><path d="M3 16a7 7 0 0 1 7-7h20l7 8h37a7 7 0 0 1 7 7v31a7 7 0 0 1-7 7H10a7 7 0 0 1-7-7V16Z" fill="#70caff"/><path d="M3 27a6 6 0 0 1 6-6h66a6 6 0 0 1 6 6v28a7 7 0 0 1-7 7H10a7 7 0 0 1-7-7V27Z" fill="#43b7ff"/><path d="M8 22h69" stroke="#d3f3ff" stroke-opacity=".8"/><path d="M8 61h68" stroke="#1a8bd4" stroke-opacity=".65"/></svg><span>글 보관함</span></a></li>
+      <li><a class="mac-icon" href="{{ '/new-table/' | relative_url }}" data-desktop-icon="restaurant" title="두 번 클릭하여 신상맛집 열기"><svg viewBox="0 0 84 68" fill="none" aria-hidden="true"><path d="M3 16a7 7 0 0 1 7-7h20l7 8h37a7 7 0 0 1 7 7v31a7 7 0 0 1-7 7H10a7 7 0 0 1-7-7V16Z" fill="#70caff"/><path d="M3 27a6 6 0 0 1 6-6h66a6 6 0 0 1 6 6v28a7 7 0 0 1-7 7H10a7 7 0 0 1-7-7V27Z" fill="#43b7ff"/><path d="M8 22h69" stroke="#d3f3ff" stroke-opacity=".8"/><path d="M8 61h68" stroke="#1a8bd4" stroke-opacity=".65"/></svg><span>신상맛집</span></a></li>
+      <li><a class="mac-icon mac-icon-app" href="{{ '/calculator/' | relative_url }}" data-desktop-icon="calculator" title="두 번 클릭하여 계산기 열기"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="13" fill="#303139"/><rect x="15" y="12" width="34" height="13" rx="4" fill="#e1e5df"/><path d="M19 32h4m7 0h4m-15 8h4m7 0h4m-15 8h4m7 0h4" stroke="#e7e8eb" stroke-width="4" stroke-linecap="round"/><path d="M45 32v16" stroke="#ffad61" stroke-width="7" stroke-linecap="round"/></svg><span>휴대폰 계산기</span></a></li>
+    </ul>
 
-{% assign posts = "" | split: "" %}
-
-<!-- Get pinned posts -->
-
-{% assign offset = paginator.page | minus: 1 | times: paginator.per_page %}
-{% assign pinned_num = pinned.size | minus: offset %}
-
-{% if pinned_num > 0 %}
-  {% for i in (offset..pinned.size) limit: pinned_num %}
-    {% assign posts = posts | push: pinned[i] %}
-  {% endfor %}
-{% else %}
-  {% assign pinned_num = 0 %}
-{% endif %}
-
-<!-- Get default posts -->
-
-{% assign default_beg = offset | minus: pinned.size %}
-
-{% if default_beg < 0 %}
-  {% assign default_beg = 0 %}
-{% endif %}
-
-{% assign default_num = paginator.posts | size | minus: pinned_num  %}
-{% assign default_end = default_beg | plus: default_num | minus: 1 %}
-
-{% if default_num > 0 %}
-  {% for i in (default_beg..default_end) %}
-    {% assign posts = posts | push: default[i] %}
-  {% endfor %}
-{% endif %}
-
-<details id="calculator" class="home-section calculator-disclosure">
-  <summary class="tool-link">
-    <span class="tool-copy">
-      <strong>휴대폰 총비용 계산기</strong>
-      <span>자급제·알뜰폰과 통신사 약정의 기기값, 요금, 할부이자를 비교해요.</span>
-    </span>
-    <span class="tool-arrow" aria-hidden="true"></span>
-  </summary>
-  <div class="calculator-body">
-    <div class="calculator-reveal">
-      {% include phone-calculator-embed.html %}
-    </div>
-  </div>
-</details>
-<script>
-  (() => {
-    const calculator = document.getElementById('calculator');
-    const link = document.querySelector('a[href="#calculator"]');
-    const openFromHash = () => {
-      if (window.location.hash === '#calculator') calculator.open = true;
-    };
-    link?.addEventListener('click', () => { calculator.open = true; });
-    window.addEventListener('hashchange', openFromHash);
-    openFromHash();
-  })();
-</script>
-
-{% if posts.size > 0 %}
-<section class="home-section" aria-labelledby="posts-title">
-  <h2 id="posts-title">최근 글</h2>
-  {% for post in posts %}
-    <article class="post-row">
-      <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y. %m. %d." }}</time>
-      <div>
-        <h3><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h3>
-        <p>{{ post.excerpt | strip_html | normalize_whitespace | truncate: 160 | escape }}</p>
+    <section class="mac-window mac-finder" id="mac-finder" data-window="finder" data-name="Finder" aria-labelledby="finder-title" hidden>
+      <header class="mac-titlebar" data-drag><div class="mac-lights"><button type="button" data-control="close" aria-label="창 닫기" title="닫기"><b>×</b></button><button type="button" data-control="min" aria-label="창 최소화" title="최소화"><b>−</b></button><button type="button" data-control="max" aria-label="창 최대화 또는 복원" aria-pressed="false" title="최대화 또는 복원"><b>+</b></button></div><h2 id="finder-title" tabindex="-1">글 보관함</h2><label class="mac-search"><span class="mac-sr">글 검색</span><input id="mac-search" type="search" placeholder="제목 검색" autocomplete="off"></label></header>
+      <div class="mac-finder-body">
+        <nav class="mac-locations" aria-label="Finder 즐겨찾기">
+          <strong>즐겨찾기</strong><button type="button" data-view="all" aria-pressed="true"><span aria-hidden="true">▤</span> 모든 글</button><button type="button" data-view="recent" aria-pressed="false"><span aria-hidden="true">◷</span> 최근 글</button><button type="button" data-open="restaurant"><span aria-hidden="true">⌖</span> 신상맛집</button>
+        </nav>
+        <div class="mac-files">
+          <div class="mac-file-head" aria-hidden="true"><span>이름</span><span>작성일</span></div>
+          <ul id="mac-file-list">
+          {% for post in desktop_posts %}
+            <li data-file data-category="{{ post.categories | join: ' ' | escape }}">
+              <a href="{{ post.url | relative_url }}" data-post="{{ post.title | escape }}"><span class="mac-document-icon" aria-hidden="true"></span><span>{{ post.title | escape }}</span><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y.%m.%d" }}</time></a>
+            </li>
+          {% endfor %}
+          </ul>
+        </div>
       </div>
-    </article>
-  {% endfor %}
-  {% if paginator.total_pages > 1 %}
-    <nav class="post-pages" aria-label="글 목록 페이지">
-      {% if paginator.previous_page %}
-        <a href="{{ paginator.previous_page_path | relative_url }}">← 이전</a>
-      {% endif %}
-      <span>{{ paginator.page }} / {{ paginator.total_pages }}</span>
-      {% if paginator.next_page %}
-        <a href="{{ paginator.next_page_path | relative_url }}">다음 →</a>
-      {% endif %}
+      <footer class="mac-status" id="mac-file-status" role="status">{{ desktop_posts.size }}개 항목</footer>
+    </section>
+
+    <section class="mac-window mac-appframe" id="mac-restaurant" data-window="restaurant" data-name="신상맛집" aria-labelledby="restaurant-title" hidden>
+      <header class="mac-titlebar" data-drag><div class="mac-lights"><button type="button" data-control="close" aria-label="창 닫기" title="닫기"><b>×</b></button><button type="button" data-control="min" aria-label="창 최소화" title="최소화"><b>−</b></button><button type="button" data-control="max" aria-label="창 최대화 또는 복원" aria-pressed="false" title="최대화 또는 복원"><b>+</b></button></div><h2 id="restaurant-title" tabindex="-1">신상맛집</h2><a class="mac-external" href="{{ '/new-table/' | relative_url }}" target="_blank" rel="noopener">새 탭 ↗</a></header>
+      <iframe data-src="{{ '/new-table/' | relative_url }}" title="분당 신상맛집 전체 목록"></iframe>
+    </section>
+
+    <section class="mac-window mac-appframe" id="mac-calculator" data-window="calculator" data-name="계산기" aria-labelledby="calculator-title" hidden>
+      <header class="mac-titlebar" data-drag><div class="mac-lights"><button type="button" data-control="close" aria-label="창 닫기" title="닫기"><b>×</b></button><button type="button" data-control="min" aria-label="창 최소화" title="최소화"><b>−</b></button><button type="button" data-control="max" aria-label="창 최대화 또는 복원" aria-pressed="false" title="최대화 또는 복원"><b>+</b></button></div><h2 id="calculator-title" tabindex="-1">휴대폰 총비용 계산기</h2><a class="mac-external" href="{{ '/calculator/' | relative_url }}" target="_blank" rel="noopener">새 탭 ↗</a></header>
+      <iframe data-src="{{ '/assets/calculators/phone-cost.html' | relative_url }}" title="휴대폰 총비용 계산기" allow="clipboard-write"></iframe>
+    </section>
+
+    <section class="mac-window mac-appframe" id="mac-browser" data-window="browser" data-name="브라우저" aria-labelledby="browser-title" hidden>
+      <header class="mac-titlebar" data-drag><div class="mac-lights"><button type="button" data-control="close" aria-label="창 닫기" title="닫기"><b>×</b></button><button type="button" data-control="min" aria-label="창 최소화" title="최소화"><b>−</b></button><button type="button" data-control="max" aria-label="창 최대화 또는 복원" aria-pressed="false" title="최대화 또는 복원"><b>+</b></button></div><h2 id="browser-title" tabindex="-1">글 읽기</h2><a class="mac-external" id="mac-article-tab" target="_blank" rel="noopener" hidden>새 탭 ↗</a></header>
+      <div class="mac-address" id="mac-article-address">아직 열린 글이 없어요.</div>
+      <iframe title="블로그 글"></iframe>
+    </section>
+
+    <section class="mac-window mac-about" id="mac-about" data-window="about" data-name="이 바탕화면에 관하여" aria-labelledby="about-title" hidden>
+      <header class="mac-titlebar" data-drag><div class="mac-lights"><button type="button" data-control="close" aria-label="창 닫기" title="닫기"><b>×</b></button><button type="button" data-control="min" aria-label="창 최소화" title="최소화"><b>−</b></button><button type="button" data-control="max" aria-label="창 최대화 또는 복원" aria-pressed="false" title="최대화 또는 복원"><b>+</b></button></div><h2 id="about-title" tabindex="-1">이 바탕화면에 관하여</h2></header>
+      <div class="mac-about-body"><strong>h0o0n / desk</strong><p>기존 블로그를 컴퓨터의 파일과 창처럼 탐색할 수 있는 바탕화면입니다.</p><p>PC에서는 폴더를 두 번 클릭하고, 터치 화면에서는 한 번 탭하세요. Dock에서도 바로 열 수 있어요.</p></div>
+    </section>
+
+    <nav class="mac-dock" id="mac-dock" aria-label="Dock" tabindex="-1">
+      <a href="#finder" data-open="finder" data-dock="finder" aria-label="Finder" title="Finder"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="14" fill="#e9f4ff"/><path d="M34 2H16C8 2 2 8 2 16v32c0 8 6 14 14 14h18l-1-16h-9l10-21V2Z" fill="#388df9"/><path d="M35 2v24l-10 21h9l1 15M14 39c8 12 28 14 37 0" stroke="#163f75" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 24v6m33-6v6" stroke="#183454" stroke-width="3.3" stroke-linecap="round"/></svg><i aria-hidden="true"></i></a>
+      <a href="{{ '/calculator/' | relative_url }}" data-open="calculator" data-dock="calculator" aria-label="휴대폰 총비용 계산기" title="휴대폰 총비용 계산기"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="13" fill="#303139"/><rect x="15" y="12" width="34" height="13" rx="4" fill="#e1e5df"/><path d="M19 32h4m7 0h4m-15 8h4m7 0h4m-15 8h4m7 0h4" stroke="#e7e8eb" stroke-width="4" stroke-linecap="round"/><path d="M45 32v16" stroke="#ffad61" stroke-width="7" stroke-linecap="round"/></svg><i aria-hidden="true"></i></a>
+      <a href="{{ '/new-table/' | relative_url }}" data-open="restaurant" data-dock="restaurant" aria-label="신상맛집" title="신상맛집"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="13" fill="#ffb750"/><path d="M47 27c0 12-15 22-15 22S17 39 17 27a15 15 0 0 1 30 0Z" fill="#fff4df"/><circle cx="32" cy="27" r="5" fill="#ee8630"/></svg><i aria-hidden="true"></i></a>
+      <button type="button" data-open="browser" data-dock="browser" aria-label="브라우저" title="브라우저"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="13" fill="#f1f7ff"/><circle cx="32" cy="32" r="19" fill="#4cb7f8"/><path d="m42 22-6 15-14 5 6-15 14-5Z" fill="#f6faff"/><path d="m42 22-6 15-8-10 14-5Z" fill="#fd5f61"/></svg><i aria-hidden="true"></i></button>
+      <span class="mac-dock-divider" aria-hidden="true"></span>
+      <button type="button" data-desktop aria-label="바탕화면 보기" title="바탕화면 보기"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="13" fill="#8aa4ee"/><rect x="14" y="16" width="36" height="27" rx="4" stroke="#fff" stroke-width="3"/><path d="M26 48h12M32 44v4" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></button>
     </nav>
-  {% endif %}
-</section>
-{% endif %}
+    <p class="mac-hint"><span class="mac-desktop-hint">폴더를 더블클릭해서 열기</span><span class="mac-touch-hint">폴더를 탭해서 열기</span></p>
+    <noscript><div class="mac-nojs"><p>창을 사용하려면 JavaScript를 켜 주세요.</p><a href="{{ '/new-table/' | relative_url }}">신상맛집</a> · <a href="{{ '/calculator/' | relative_url }}">계산기</a><ul>{% for post in desktop_posts limit: 8 %}<li><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></li>{% endfor %}</ul></div></noscript>
+  </main>
+  <script defer src="{{ '/assets/js/mac-desktop.js' | relative_url }}"></script>
+</body>
+</html>
