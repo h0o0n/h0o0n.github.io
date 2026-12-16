@@ -11,7 +11,7 @@
   {% include favicons.html %}
   <script src="{{ '/assets/js/mac-theme-mode.js' | relative_url }}"></script>
   <link rel="stylesheet" href="{{ '/assets/css/mac-theme.css' | relative_url }}">
-  <link rel="stylesheet" href="{{ '/assets/css/mac-desktop.css' | relative_url }}?v=menubar-1">
+  <link rel="stylesheet" href="{{ '/assets/css/mac-desktop.css' | relative_url }}?v=profile-2">
   <link rel="stylesheet" href="{{ '/assets/css/mac-scenes.css' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/css/desktop-font.css' | relative_url }}?v=1">
 </head>
@@ -82,7 +82,10 @@
 
     <section class="mac-window mac-about" id="mac-about" data-window="about" data-name="이 바탕화면에 관하여" aria-labelledby="about-title" hidden>
       <header class="mac-titlebar" data-drag><div class="mac-lights"><button type="button" data-control="close" aria-label="창 닫기" title="닫기"><b>×</b></button><button type="button" data-control="min" aria-label="창 최소화" title="최소화"><b>−</b></button><button type="button" data-control="max" aria-label="창 최대화 또는 복원" aria-pressed="false" title="최대화 또는 복원"><b>+</b></button></div><h2 id="about-title" tabindex="-1">이 바탕화면에 관하여</h2></header>
-      <div class="mac-about-body"><strong>h0o0n / desk</strong></div>
+      <div class="mac-about-body">
+        <img class="mac-about-avatar" src="{{ site.avatar | relative_url }}" width="64" height="64" alt="">
+        <strong>h0o0n / desk</strong>
+      </div>
     </section>
 
     <nav class="mac-dock" id="mac-dock" aria-label="Dock" tabindex="-1">

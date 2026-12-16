@@ -81,7 +81,7 @@ theme_mode:   # [light|dark]
 img_cdn: 
 
 # the avatar on sidebar, support local or CORS resources
-avatar: img/Thinking_Face.webp
+avatar: /img/h0o0n-badge.svg
 
 # boolean type, the global switch for ToC in posts.
 toc: true
