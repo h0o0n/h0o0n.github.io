@@ -74,7 +74,10 @@
     for (const [value,label,count] of all) {
       const node = button(cities,label,"nt-town-city");
       node.dataset.city = value;
-      if (count) add(node,"span",String(count));
+      if (count) {
+        add(node,"span",String(count)).setAttribute("aria-hidden","true");
+        node.setAttribute("aria-label",label + ", " + count + "곳");
+      }
       node.setAttribute("aria-pressed",String(city === value));
       node.onclick = () => { city = value; render(reviews,query,status,edit); };
     }

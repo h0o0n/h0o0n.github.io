@@ -158,6 +158,7 @@
       const age = (today - toDate(place.permitDate)) / day;
       return age >= 0 && (allDates || age < 30);
     });
+    byId("nt-discovery-header").hidden = onReviews && Boolean(town);
     regions.hidden = onReviews && Boolean(town);
     if (!onReviews || !town) renderRegions(places);
     if (manual) manual.hidden = !onReviews || !town;
