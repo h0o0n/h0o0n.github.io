@@ -35,3 +35,43 @@
 #new-table .nt-more[hidden]{display:none}
 #new-table .nt-more:hover{background:var(--mac-blue-fill,#e2eefc)}
 #new-table .nt-more:focus-visible{outline:2px solid var(--mac-focus,#096ad2);outline-offset:2px}
+
+/* Expedition board: a small, non-geographic index of actual available neighborhoods. */
+#new-table .nt-expedition{position:relative;isolation:isolate;overflow:hidden;margin-bottom:11px;border:1px solid #537266;border-radius:15px;padding:clamp(13px,3vw,23px);color:#f4f4dd;background:radial-gradient(ellipse at 94% 0%,#41695b 0%,#2b5148 48%,#23483f 100%)}
+#new-table .nt-expedition::before{content:"";position:absolute;z-index:-1;inset:0;background:repeating-linear-gradient(115deg,transparent 0 31px,#bfdfaf18 32px,#bfdfaf18 33px,transparent 34px 62px),repeating-linear-gradient(18deg,transparent 0 28px,#bfdfaf12 29px,#bfdfaf12 30px,transparent 31px 56px);mask-image:linear-gradient(85deg,transparent 15%,#000 88%);pointer-events:none}
+#new-table .nt-expedition::after{content:"✦";position:absolute;z-index:-1;right:22%;top:4%;color:#bdd1ae42;font-size:57px;line-height:1;pointer-events:none}
+#new-table .nt-masthead{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px}
+#new-table .nt-zone{grid-area:1/1;color:#c1dfbd;font:700 9px/1.4 ui-monospace,monospace;letter-spacing:.12em}
+#new-table .nt-masthead h2{grid-area:2/1;margin:0;color:inherit;font-size:clamp(20px,4vw,30px);font-weight:800;letter-spacing:-.045em}
+#new-table .nt-masthead h2 span{color:#dfd08d}
+#new-table .nt-meter{grid-area:1/2/span 2;display:flex;align-items:center;gap:6px;padding:5px 9px;border:1px solid #d9e5ac5a;border-radius:22px;color:#f5eab4;background:#72844b36;white-space:nowrap}
+#new-table .nt-meter strong{font-size:15px;font-variant-numeric:tabular-nums}#new-table .nt-meter small{font-size:10px}
+#new-table .nt-regions{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}
+#new-table .nt-regions button,#new-table .nt-view button{min-height:34px;border-radius:7px;padding:5px 9px;font:650 11px var(--mac-font,system-ui,sans-serif);cursor:pointer}
+#new-table .nt-regions button{color:#e8efda;background:#151f1a4b;border:1px solid #cee3bc45;white-space:nowrap}
+#new-table .nt-regions button span{margin-inline-start:4px;color:#c9d0a5;font-variant-numeric:tabular-nums}
+#new-table .nt-regions button[aria-pressed=true]{background:#f1ebbb;color:#24453c;border-color:#f1ebbb}
+#new-table .nt-regions button[aria-pressed=true] span{color:#465847}
+#new-table .nt-regions button:hover:not([aria-pressed=true]){background:#152720a4}
+#new-table .nt-view{display:inline-flex;gap:2px;padding:2px;border-radius:8px;background:var(--mac-canvas,#f2f5fa);border:1px solid var(--mac-border,#d9e2ef)}
+#new-table .nt-view button{min-height:30px;white-space:nowrap;border:1px solid transparent;color:var(--mac-muted,#4c5d74);background:transparent}
+#new-table .nt-view button[aria-pressed=true]{background:var(--mac-white,#fff);color:var(--mac-blue,#1462b9);border-color:var(--mac-border,#d9e2ef);box-shadow:0 1px 3px #22365a15}
+#new-table button:focus-visible{outline:2px solid var(--mac-focus,#096ad2);outline-offset:2px}
+#new-table .nt-regions button:focus-visible{outline-color:#fff1b4}
+#new-table .nt-card[data-visited]{box-shadow:inset 3px 0 #b49a4f}
+#new-table .nt-card[data-visited] .nt-pin{background:#f3e9bc;color:#6e5824}
+#new-table .nt-card[data-visited] .nt-pin::before{border:solid currentColor;border-width:0 1.6px 1.6px 0;border-radius:0;width:5px;height:10px;transform:translateY(-1px) rotate(45deg)}
+#new-table .nt-name-line{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px}
+#new-table .nt-stamp{background:#f3e9bc;color:#625125;padding:2px 5px;border-radius:4px;font-size:9px;font-weight:750;white-space:nowrap}
+#new-table .nt-card-links{display:flex;gap:4px;flex-wrap:wrap;justify-content:end}
+#new-table .nt-review-link{color:#396056;border-color:#72948470;font-weight:700}
+#new-table .nt-review-link:hover{background:#6ca69228}
+#new-table .nt-controls #nt-status{width:100%}
+[data-desk-mode=night] #new-table .nt-review-link{color:#b1e1ca}
+@media(max-width:440px){
+ #new-table .nt-search{flex-basis:100%;max-width:none}
+ #new-table .nt-regions button{min-height:32px}
+ #new-table .nt-card-links{max-width:67px}
+}
+#new-table .nt-regions button .nt-zone-stamp{color:#f2d682}
+#new-table .nt-regions button[aria-pressed=true] .nt-zone-stamp{color:#74561b}

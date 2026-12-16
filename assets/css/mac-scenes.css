@@ -1,29 +1,6 @@
-/* A four-layer coastline. The foreground moves just a little faster than the horizon. */
-.mac-wallpaper {
-  --scene-x:0px;--scene-y:0px;--shore-x:0px;--shore-y:0px;
-  background:#2d4973;overflow:hidden;
-}
-.mac-scene,.mac-shore,.mac-haze{position:absolute;inset:-2.5%;pointer-events:none}
-.mac-scene,.mac-shore{background-repeat:no-repeat;background-position:center;background-size:cover;transition:opacity .45s ease}
-.mac-scene{transform:translate3d(var(--scene-x),var(--scene-y),0)}
-.mac-shore{transform:translate3d(var(--shore-x),var(--shore-y),0)}
-.mac-scene-day{background-image:url("../img/mac-coast.svg")}
-.mac-scene-night{background-image:url("../img/mac-coast-night.svg");opacity:0}
-.mac-shore-day{background-image:url("../img/mac-shore.svg")}
-.mac-shore-night{background-image:url("../img/mac-shore-night.svg");opacity:0}
-.mac-haze{
-  inset:22% -9% 12%;background:
-    radial-gradient(ellipse 42% 8% at 68% 63%,#fed8d13a 0%,#d0d8f82a 52%,transparent 100%),
-    radial-gradient(ellipse 45% 9% at 26% 55%,#b9d9f33c 0%,transparent 100%);
-  filter:blur(11px);transform:translateX(-2%);animation:mac-haze 22s ease-in-out infinite alternate;
-}
-@keyframes mac-haze{from{opacity:.54;transform:translateX(-3%)}to{opacity:.95;transform:translateX(4%)}}
-[data-desk-mode=night] .mac-wallpaper{background:#0d223c}
-[data-desk-mode=night] .mac-scene-night,[data-desk-mode=night] .mac-shore-night{opacity:1}
-[data-desk-mode=night] .mac-scene-day,[data-desk-mode=night] .mac-shore-day{opacity:0}
-[data-desk-mode=night] .mac-haze{background:
-  radial-gradient(ellipse 37% 10% at 68% 63%,#91c9fa34 0%,transparent 100%),
-  radial-gradient(ellipse 49% 8% at 30% 56%,#749cde35 0%,transparent 100%)}
+/* A quiet desktop ground, so the portfolio work is the focus. */
+.mac-wallpaper{background:radial-gradient(ellipse at 72% 22%,#8fadc1 0%,#678399 44%,#384e67 100%)}
+[data-desk-mode=night] .mac-wallpaper{background:radial-gradient(ellipse at 67% 22%,#263c55 0%,#182c45 45%,#101d30 100%)}
 [data-desk-mode=night] .mac-menubar{background:#0e1a2ee0;border-bottom-color:#9cc2eb30;color:#e9f4ff}
 [data-desk-mode=night] .mac-menu[open] summary,[data-desk-mode=night] .mac-menu summary:hover{background:#50678490}
 [data-desk-mode=night] .mac-popover{background:#25354bed;border-color:#637c9b;color:#eff5ff}
@@ -50,4 +27,4 @@
 .mac-dock .mac-dock-catch{animation:mac-dock-catch .3s cubic-bezier(.18,.8,.35,1) both}
 @keyframes mac-dock-catch{0%{transform:scale(1)}48%{transform:translateY(-3px) scale(1.13)}100%{transform:none}}
 @media(max-width:460px){.mac-dock{gap:3px;padding-inline:7px}.mac-dock a,.mac-dock button{width:40px;height:40px}}
-@media(prefers-reduced-motion:reduce){.mac-scene,.mac-shore{transform:none;transition:none}.mac-haze,.mac-dock .mac-dock-catch{animation:none}}
+@media(prefers-reduced-motion:reduce){.mac-dock .mac-dock-catch{animation:none}}

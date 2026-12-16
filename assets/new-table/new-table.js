@@ -2,40 +2,52 @@
   "use strict";
   const root = document.getElementById("new-table");
   if (!root) return;
-  const search = document.getElementById("nt-search");
-  const status = document.getElementById("nt-status");
-  const list = document.getElementById("nt-list");
-  const more = document.getElementById("nt-more");
-  const batch = 50;
-  let limit = batch;
+  const byId = id => document.getElementById(id);
+  const search = byId("nt-search"), status = byId("nt-status"), list = byId("nt-list");
+  const more = byId("nt-more"), regions = byId("nt-regions"), visitCount = byId("nt-visit-count");
+  const tabs = [...root.querySelectorAll("[data-view]")];
+  const batch = 50, day = 86400000, datePattern = /^\d{4}-\d{2}-\d{2}$/;
+  let limit = batch, view = "discover", region = "", regionSignature = "";
   let recent = null, archive = null, archivePromise = null;
+  let reviews = [], reviewState = "loading";
   let failedRecent = false, failedArchive = false;
-  const datePattern = /^\d{4}-\d{2}-\d{2}$/;
   const toDate = value => {
     if (typeof value !== "string" || !datePattern.test(value)) return NaN;
     const time = Date.parse(value + "T00:00:00Z");
-    return Number.isFinite(time) && new Date(time).toISOString().slice(0,10) === value ? time : NaN;
+    return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === value ? time : NaN;
   };
-  const todayKST = () => toDate(new Date(Date.now() + 32400000).toISOString().slice(0,10));
+  const todayKST = () => toDate(new Date(Date.now() + 32400000).toISOString().slice(0, 10));
   const normalize = value => value.normalize("NFC").trim().toLowerCase().replace(/\s+/g, "");
-  const add = (parent, tag, value) => {
+  const getRegion = address => address.match(/\(([가-힣]+동)(?=[,\s)])/u)?.[1] ||
+    address.match(/분당구\s+([가-힣]+동)(?=\s|,|$)/u)?.[1] || "";
+  const identity = place => JSON.stringify([normalize(place.name), normalize(place.address)]);
+  const add = (parent, tag, value, className) => {
     const node = document.createElement(tag);
     node.textContent = value;
+    if (className) node.className = className;
     parent.append(node);
     return node;
   };
-
+  async function json(url) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    try {
+      const response = await fetch(url, { cache: "no-cache", signal: controller.signal });
+      if (!response.ok) throw new Error("Data unavailable");
+      return await response.json();
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
   async function load(url, scope) {
-    const response = await fetch(url, { cache: "no-cache" });
-    if (!response.ok) throw new Error("Data unavailable");
-    const data = await response.json();
+    const data = await json(url);
     if (!data || !Array.isArray(data.places) ||
         (scope === "all" && (data.scope !== "all" || !Number.isFinite(toDate(data.updatedAt))))) {
       throw new Error("Invalid data");
     }
     const places = data.places.filter(p => p && typeof p.name === "string" && p.name.trim() &&
       typeof p.address === "string" && p.kind === "restaurant" && Number.isFinite(toDate(p.permitDate)))
-      .map(p => ({ ...p, searchKey: normalize(p.name + " " + p.address),
+      .map(p => ({ ...p, region: getRegion(p.address), searchKey: normalize(p.name + " " + p.address),
         openDate: Number.isFinite(toDate(p.openDate)) ? p.openDate : "" }))
       .sort((a,b) => b.permitDate.localeCompare(a.permitDate) || a.name.localeCompare(b.name,"ko"));
     return {
@@ -51,64 +63,148 @@
       .catch(() => { failedArchive = true; })
       .finally(() => { archivePromise = null; render(); });
   }
-  function render() {
-    const query = normalize(search.value);
-    if (query) loadArchive();
-    const data = (query ? archive || recent : recent || archive);
-    const scope = query && archive ? "전체 기간" : "최근 30일";
-    const mode = query && failedArchive ? "전체 기간 조회 실패 · 최근 30일" :
-      query && !archive ? "전체 기간 불러오는 중" : scope;
-    if (!data) {
-      list.replaceChildren();
-      more.hidden = true;
-      status.textContent = failedRecent && (!query || failedArchive) ? "목록을 불러오지 못했어요. 잠시 후 새로고침해 주세요." : mode + "…";
-      return;
+  function naverPost(value) {
+    if (typeof value !== "string") return "";
+    try {
+      const url = new URL(value);
+      const id = /^[a-zA-Z0-9_-]+$/, num = /^\d+$/;
+      if (url.protocol !== "https:" || url.username || url.password || url.port ||
+          !["blog.naver.com","m.blog.naver.com"].includes(url.hostname)) return "";
+      const classic = url.pathname.match(/^\/([a-zA-Z0-9_-]+)\/(\d+)\/?$/);
+      if (classic) return "https://blog.naver.com/" + classic[1] + "/" + classic[2];
+      if (url.pathname !== "/PostView.naver") return "";
+      const name = url.searchParams.get("blogId"), post = url.searchParams.get("logNo");
+      return name && post && id.test(name) && num.test(post) ? "https://blog.naver.com/" + name + "/" + post : "";
+    } catch { return ""; }
+  }
+  async function loadReviews() {
+    const data = await json(root.dataset.reviews);
+    if (!data || !Array.isArray(data.reviews)) throw new Error("Invalid reviews");
+    const unique = new Map();
+    for (const entry of data.reviews) {
+      if (!entry || typeof entry.name !== "string" || !entry.name.trim() ||
+          typeof entry.address !== "string" || !entry.address.trim() ||
+          !Number.isFinite(toDate(entry.visitedOn)) || toDate(entry.visitedOn) > todayKST()) continue;
+      const url = naverPost(entry.url);
+      if (!url) continue;
+      const name = entry.name.trim(), address = entry.address.trim();
+      const place = { name, address, url, visitedOn: entry.visitedOn, region: getRegion(address),
+        searchKey: normalize(name + " " + address) };
+      const key = identity(place);
+      if (!unique.has(key) || unique.get(key).visitedOn < place.visitedOn) unique.set(key, place);
     }
+    return [...unique.values()].sort((a,b) => b.visitedOn.localeCompare(a.visitedOn) || a.name.localeCompare(b.name, "ko"));
+  }
+  function renderRegions(places) {
+    const counts = new Map();
+    for (const place of places) if (place.region) counts.set(place.region, (counts.get(place.region) || 0) + 1);
+    const keys = [...counts.keys()].sort((a,b) => a.localeCompare(b,"ko"));
+    if (region && !counts.has(region)) keys.push(region);
+    const stamped = new Set(reviews.map(review => review.region).filter(Boolean));
+    const signature = JSON.stringify([places.length, keys.map(key => [key, counts.get(key) || 0, stamped.has(key)])]);
+    if (signature !== regionSignature) {
+      regionSignature = signature;
+      const focus = regions.contains(document.activeElement) ? document.activeElement.dataset.region : undefined;
+      const fragment = document.createDocumentFragment();
+      for (const key of ["", ...keys]) {
+        const button = add(fragment,"button",key || "분당 전체");
+        button.type = "button";
+        button.dataset.region = key;
+        const count = key ? counts.get(key) || 0 : places.length;
+        if (count) add(button,"span",String(count));
+        if (stamped.has(key)) {
+          add(button,"span","✦","nt-zone-stamp").setAttribute("aria-hidden","true");
+          button.setAttribute("aria-label",key + " " + count + "곳, 방문 후기 있음");
+        }
+      }
+      regions.replaceChildren(fragment);
+      if (focus !== undefined) [...regions.children].find(button => button.dataset.region === focus)?.focus();
+    }
+    for (const button of regions.children) button.setAttribute("aria-pressed", String(button.dataset.region === region));
+  }
+  function external(parent, label, className, url, aria) {
+    const link = add(parent,"a",label,className);
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.setAttribute("aria-label",aria + " (새 탭)");
+  }
+  function render() {
+    const query = normalize(search.value), onReviews = view === "reviews";
+    if (query && !onReviews) loadArchive();
+    const data = query ? archive || recent : recent || archive;
+    const allDates = Boolean(query && archive);
+    const mode = query && failedArchive ? "전체 기간 조회 불가 · 최근 30일" :
+      query && !archive ? "전체 기간 불러오는 중…" : allDates ? "전체 기간" : "최근 30일";
     const today = todayKST();
-    const filtered = data.places.filter(p => {
-      const age = (today - toDate(p.permitDate)) / 86400000;
-      return age >= 0 && (scope === "전체 기간" || age < 30) && (!query || p.searchKey.includes(query));
+    const places = onReviews ? reviews : (data?.places || []).filter(place => {
+      const age = (today - toDate(place.permitDate)) / day;
+      return age >= 0 && (allDates || age < 30);
     });
+    renderRegions(places);
+    const filtered = places.filter(place =>
+      (!region || place.region === region) && (!query || place.searchKey.includes(query)));
+    const reviewIndex = new Map(reviews.map(review => [identity(review),review]));
     const body = document.createDocumentFragment();
     for (const place of filtered.slice(0,limit)) {
-      const card = add(body, "li", "");
-      card.className = "nt-card";
-      add(card, "span", "").className = "nt-pin";
-      card.firstChild.setAttribute("aria-hidden", "true");
-      const details = add(card, "div", "");
-      details.className = "nt-info";
-      add(details, "strong", place.name).className = "nt-name";
-      if (place.address) add(details, "p", place.address).className = "nt-address";
-      if (place.openDate) add(details, "p", "확인된 오픈일 " + place.openDate).className = "nt-date";
-      const actions = add(card, "div", "");
-      actions.className = "nt-actions";
-      const permit = add(actions, "time", place.permitDate);
-      permit.className = "nt-date";
-      permit.dateTime = place.permitDate;
-      permit.title = "인허가일 " + place.permitDate;
-      const link = add(actions, "a", "지도 ↗");
-      link.className = "nt-map";
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.setAttribute("aria-label", place.name + " 네이버 지도에서 검색 (새 탭)");
-      link.href = "https://map.naver.com/p/search/" + encodeURIComponent(place.name + " " + (place.address || "분당구"));
+      const review = onReviews ? place : reviewIndex.get(identity(place));
+      const card = add(body,"li","","nt-card");
+      if (review) card.dataset.visited = "";
+      add(card,"span","","nt-pin").setAttribute("aria-hidden","true");
+      const details = add(card,"div","","nt-info");
+      const title = add(details,"div","","nt-name-line");
+      add(title,"strong",place.name,"nt-name");
+      if (review) add(title,"span","직접 방문","nt-stamp");
+      if (place.address) add(details,"p",place.address,"nt-address");
+      if (place.openDate) add(details,"p","확인된 오픈일 " + place.openDate,"nt-date");
+      const actions = add(card,"div","","nt-actions");
+      const date = onReviews ? place.visitedOn : place.permitDate;
+      const time = add(actions,"time",date,"nt-date");
+      time.dateTime = date;
+      time.title = (onReviews ? "방문일 " : "인허가일 ") + date;
+      const links = add(actions,"div","","nt-card-links");
+      if (review) external(links,"후기 ↗","nt-map nt-review-link",review.url,place.name + " 네이버 블로그 후기");
+      external(links,"지도 ↗","nt-map","https://map.naver.com/p/search/" +
+        encodeURIComponent(place.name + " " + (place.address || "분당구")),place.name + " 네이버 지도에서 검색");
     }
     list.replaceChildren(body);
     more.hidden = filtered.length <= limit;
     if (!more.hidden) more.textContent = "더 보기 (" + Math.min(limit,filtered.length) + " / " + filtered.length + ")";
-    const suffix = data.updatedAt ? " · " + data.updatedAt : "";
-    const stale = data.stale ? " · 최신 데이터 미수신" : "";
-    if (query && !archive && !failedArchive) {
-      status.textContent = "전체 기간 불러오는 중…";
+    const count = filtered.length ? filtered.length + "곳" : "결과 없음";
+    if (onReviews) {
+      status.textContent = reviewState === "loading" ? "후기 불러오는 중…" :
+        reviewState === "failed" ? "후기를 불러오지 못했어요." :
+        reviews.length ? "직접 방문하고 남긴 후기 · " + count : "아직 연결된 방문 후기가 없어요.";
+    } else if (!data) {
+      status.textContent = failedRecent && (!query || failedArchive) ?
+        "목록을 불러오지 못했어요. 잠시 후 새로고침해 주세요." : (query ? mode : "최근 30일 불러오는 중…");
+    } else if (query && !archive && !failedArchive) {
+      status.textContent = mode;
     } else if (!data.updatedAt && !data.places.length) {
       status.textContent = "아직 인허가 데이터가 연결되지 않았어요.";
     } else {
-      status.textContent = mode + " · " + (filtered.length ? filtered.length + "곳" : "결과 없음") + suffix + stale;
+      status.textContent = mode + " · " + count +
+        (data.updatedAt ? " · " + data.updatedAt : "") + (data.stale ? " · 최신 데이터 미수신" : "");
     }
   }
   search.addEventListener("input", () => {
     limit = batch;
     if (!normalize(search.value)) failedArchive = false;
+    render();
+  });
+  regions.addEventListener("click", event => {
+    const button = event.target.closest("button[data-region]");
+    if (!button) return;
+    region = button.dataset.region;
+    limit = batch;
+    render();
+  });
+  for (const tab of tabs) tab.addEventListener("click", () => {
+    if (view === tab.dataset.view) return;
+    view = tab.dataset.view;
+    region = "";
+    limit = batch;
+    for (const item of tabs) item.setAttribute("aria-pressed",String(item === tab));
     render();
   });
   more.addEventListener("click", () => {
@@ -118,5 +214,13 @@
     list.children[firstNew]?.querySelector("a")?.focus({preventScroll:true});
   });
   load(root.dataset.source,"recent").then(value => { recent = value; }).catch(() => { failedRecent = true; }).finally(render);
+  loadReviews().then(value => {
+    reviews = value;
+    visitCount.textContent = String(value.length);
+    reviewState = "ready";
+  }).catch(() => {
+    visitCount.textContent = "–";
+    reviewState = "failed";
+  }).finally(render);
   render();
 })();
