@@ -1,0 +1,1 @@
+Embedded WOFF2 subsets, limited to basic Latin, Korean Jamo and modern Hangul, common punctuation, and symbols. StudioSerif is based on Noto Serif CJK KR Bold and StudioSans is based on Noto Sans CJK KR Regular (Noto CJK project, SIL OFL; see OFL-Noto.txt). StudioRound is based on Jua (Jua Project Authors, SIL OFL; see OFL-Jua.txt). No remote font requests are required.
