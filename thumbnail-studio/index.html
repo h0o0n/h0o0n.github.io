@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>썸네일 작업대</title>
+<link rel="stylesheet" href="./studio.css?v=2">
+<script defer src="./studio.js?v=2"></script>
+</head>
+<body>
+<main>
+<header class="toolbar">
+  <div class="brand"><span class="mark" aria-hidden="true">▧</span><div><small>DESK TOOLS / 01</small><h1>썸네일 작업대</h1></div></div>
+  <div class="actions">
+    <button type="button" id="file-control" class="secondary">사진 열기</button><input id="photo" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.avif,.heic,.heif" hidden>
+    <button type="button" id="save" disabled>PNG 저장 <span aria-hidden="true">↓</span></button>
+  </div>
+</header>
+<div class="workspace">
+  <section class="preview" aria-label="썸네일 미리보기">
+    <div class="preview-head"><span><i></i>미리보기</span><output id="dimensions">1080 × 1350</output></div>
+    <div class="stage" id="stage">
+      <button type="button" id="empty" class="empty"><span class="empty-mark" aria-hidden="true">＋</span><strong>사진을 여기에 놓아주세요</strong><span>또는 눌러서 사진 선택</span></button>
+      <canvas id="art" width="1080" height="1350" hidden aria-label="현재 썸네일 미리보기. 사진을 드래그하거나 방향키로 위치를 조절할 수 있습니다." tabindex="0"></canvas>
+    </div>
+    <div class="preview-foot"><span>사진은 이 브라우저에서만 처리돼요.</span><span id="crop-tip" hidden>드래그해 구도 조절</span></div>
+  </section>
+  <aside class="controls" aria-label="편집 도구">
+    <fieldset><legend><span>01</span> 크기</legend>
+      <div class="segments"><label><input type="radio" name="ratio" value="portrait" checked><span>세로 4:5</span></label><label><input type="radio" name="ratio" value="square"><span>정사각형 1:1</span></label></div>
+    </fieldset>
+    <fieldset><legend><span>02</span> 문구</legend>
+      <label for="region">지역</label><input id="region" type="text" maxlength="30" placeholder="예: 서울 해방촌" autocomplete="off">
+      <label for="headline">가게명</label><input id="headline" type="text" maxlength="55" placeholder="가게 이름" autocomplete="off">
+      <label for="note">한 줄 소개</label><input id="note" type="text" maxlength="80" placeholder="예: 바삭한 튀김옷, 촉촉한 속" autocomplete="off">
+      <label for="address">도로명 주소</label><input id="address" type="text" maxlength="90" placeholder="도로명 주소" autocomplete="off">
+    </fieldset>
+    <fieldset><legend><span>03</span> 글씨체</legend>
+      <div class="pair">
+        <label>제목<select id="title-font"><option value="serif">명조체</option><option value="sans">고딕체</option><option value="round">주아체</option></select></label>
+        <label>나머지 문구<select id="body-font"><option value="sans">고딕체</option><option value="serif">명조체</option><option value="round">주아체</option></select></label>
+      </div>
+      <label class="check"><input id="divider" type="checkbox" checked> 얇은 구분선</label>
+      <details class="arrange">
+        <summary>아이콘·문구 배치</summary>
+        <label class="check"><input id="location-pin" type="checkbox"> 지역명 앞에 위치 핀</label>
+        <label class="zoom" for="text-y">문구 높이 <output id="text-y-value" for="text-y">기본</output></label>
+        <input id="text-y" type="range" min="-400" max="48" step="4" value="0" aria-valuetext="기본">
+        <label class="zoom" for="line-gap">줄 간격 <output id="line-gap-value" for="line-gap">기본</output></label>
+        <input id="line-gap" type="range" min="-12" max="40" step="2" value="0" aria-valuetext="기본">
+        <button id="reset-arrange" class="secondary reset" type="button">기본 배치로</button>
+      </details>
+    </fieldset>
+    <fieldset id="crop" disabled><legend><span>04</span> 사진 위치</legend>
+      <label class="zoom" for="zoom">확대 <output id="zoom-value">100%</output></label>
+      <input id="zoom" type="range" min="100" max="230" value="100">
+      <button id="reset" class="secondary reset" type="button">가운데로 맞추기</button>
+    </fieldset>
+  </aside>
+</div>
+<p class="status" id="status" role="status" aria-live="polite"></p>
+<noscript>썸네일을 편집하려면 브라우저에서 JavaScript를 켜 주세요.</noscript>
+</main>
+</body>
+</html>
