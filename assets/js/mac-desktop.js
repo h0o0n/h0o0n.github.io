@@ -24,6 +24,47 @@
   });
   window.addEventListener('desktop-appearance', paintAppearance);
   paintAppearance();
+  const designerKey = 'h0o0n-designer-mode';
+  const designerToggle = desktop.querySelector('[data-designer-toggle]');
+  const designerHint = desktop.querySelector('.mac-designer-hint');
+  const restaurantFrame = windows.get('restaurant')?.node.querySelector('iframe');
+  let designerMode = false;
+  try { designerMode = localStorage.getItem(designerKey) === 'on'; } catch {}
+  function syncDesigner() {
+    designerToggle?.setAttribute('aria-pressed', String(designerMode));
+    if (designerHint) designerHint.hidden = !designerMode;
+    if (restaurantFrame?.hasAttribute('src')) {
+      restaurantFrame.contentWindow?.postMessage({ type:'h0o0n:design-mode', enabled:designerMode }, location.origin);
+    }
+  }
+  function setDesigner(enabled) {
+    designerMode = enabled;
+    try { localStorage.setItem(designerKey, enabled ? 'on' : 'off'); } catch {}
+    syncDesigner();
+  }
+  designerToggle?.addEventListener('click', () => {
+    setDesigner(!designerMode);
+    if (!designerMode || !windows.get('restaurant')?.node.hidden) {
+      const trigger = designerToggle.closest('.mac-menu')?.querySelector('summary');
+      closeMenus();
+      trigger?.focus({preventScroll:true});
+    }
+  });
+  restaurantFrame?.addEventListener('load', syncDesigner);
+  window.addEventListener('storage', event => {
+    if (event.key === designerKey) {
+      designerMode = event.newValue === 'on';
+      syncDesigner();
+    }
+  });
+  window.addEventListener('message', event => {
+    if (event.origin === location.origin && event.source === restaurantFrame?.contentWindow &&
+        event.data?.type === 'h0o0n:design-mode-off') {
+      setDesigner(false);
+      desktop.querySelector('#mac-system-menu summary')?.focus({preventScroll:true});
+    }
+  });
+  syncDesigner();
   let selected = null, active = null, z = 20;
   const clock = document.getElementById('mac-clock');
   const dateFormat = new Intl.DateTimeFormat('ko-KR', { month:'numeric', day:'numeric', weekday:'short' });

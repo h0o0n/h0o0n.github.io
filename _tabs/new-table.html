@@ -62,6 +62,21 @@ layout: blog
       <div><p class="nt-town-kicker">✦ &nbsp; FOOD TRAIL / 마을 지도</p><h2 id="nt-town-title">맛집 골목</h2></div>
       <span id="nt-town-score" class="nt-town-score"></span>
     </header>
+    <aside id="nt-design-notes" class="nt-design-notes" aria-labelledby="nt-design-heading" hidden>
+      <div class="nt-design-head">
+        <div><p class="nt-design-kicker">DESIGN NOTES / 01</p><h3 id="nt-design-heading">왜 지도로 만들었을까?</h3></div>
+        <button type="button" id="nt-design-close" aria-label="디자이너 모드 끄기">×</button>
+      </div>
+      <div class="nt-design-choices" role="group" aria-label="설계 포인트">
+        <button type="button" data-design-note="city" aria-pressed="true"><span aria-hidden="true">01</span> 도시 선택</button>
+        <button type="button" data-design-note="map" aria-pressed="false"><span aria-hidden="true">02</span> 지도 탐색</button>
+        <button type="button" data-design-note="list" aria-pressed="false"><span aria-hidden="true">03</span> 가게 목록</button>
+      </div>
+      <div class="nt-design-detail">
+        <p id="nt-design-copy" aria-live="polite"></p>
+        <button type="button" id="nt-design-locate">화면에서 보기 ↓</button>
+      </div>
+    </aside>
     <div id="nt-town-cities" class="nt-town-cities" role="group" aria-label="도시 선택"></div>
     <div id="nt-village" class="nt-village" hidden>
       <div class="nt-village-screen" id="nt-village-screen" aria-label="픽셀 마을">
@@ -161,3 +176,6 @@ layout: blog
 <link rel="stylesheet" href="{{ '/assets/new-table/dusk.css' | relative_url }}?v=1">
 <link rel="stylesheet" href="{{ '/assets/new-table/game-lettering.css' | relative_url }}?v=1">
 <script defer src="{{ '/assets/new-table/new-table.js' | relative_url }}?v=dusk-1"></script>
+
+<link rel="stylesheet" href="{{ '/assets/new-table/designer-notes.css' | relative_url }}?v=1">
+<script defer src="{{ '/assets/new-table/designer-notes.js' | relative_url }}?v=1"></script>

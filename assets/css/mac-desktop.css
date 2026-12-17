@@ -142,3 +142,6 @@ button{cursor:pointer} a{color:inherit;text-decoration:none} button:focus-visibl
 #mac-active-name:empty{display:none}
 .mac-menu .mac-brand{display:flex;align-items:center;justify-content:center;min-width:31px}
 .mac-apple-mark{display:block;width:17px;height:19px;flex:none}
+
+.mac-popover [data-designer-toggle][aria-pressed="true"]::after{content:"✓";float:right;margin-inline-start:10px}
+.mac-popover .mac-designer-hint{margin:0;padding:3px 9px 7px;font-size:.72rem;line-height:1.4;max-width:210px;opacity:.8;white-space:normal}
