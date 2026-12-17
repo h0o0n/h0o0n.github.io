@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>썸네일 작업대</title>
-<link rel="stylesheet" href="./studio.css">
-<script defer src="./studio.js"></script>
+<link rel="stylesheet" href="./studio.css?v=2">
+<script defer src="./studio.js?v=2"></script>
 </head>
 <body>
 <main>
@@ -42,6 +42,15 @@
         <label>나머지 문구<select id="body-font"><option value="sans">고딕체</option><option value="serif">명조체</option><option value="round">주아체</option></select></label>
       </div>
       <label class="check"><input id="divider" type="checkbox" checked> 얇은 구분선</label>
+      <details class="arrange">
+        <summary>아이콘·문구 배치</summary>
+        <label class="check"><input id="location-pin" type="checkbox"> 지역명 앞에 위치 핀</label>
+        <label class="zoom" for="text-y">문구 높이 <output id="text-y-value" for="text-y">기본</output></label>
+        <input id="text-y" type="range" min="-400" max="48" step="4" value="0" aria-valuetext="기본">
+        <label class="zoom" for="line-gap">줄 간격 <output id="line-gap-value" for="line-gap">기본</output></label>
+        <input id="line-gap" type="range" min="-12" max="40" step="2" value="0" aria-valuetext="기본">
+        <button id="reset-arrange" class="secondary reset" type="button">기본 배치로</button>
+      </details>
     </fieldset>
     <fieldset id="crop" disabled><legend><span>04</span> 사진 위치</legend>
       <label class="zoom" for="zoom">확대 <output id="zoom-value">100%</output></label>

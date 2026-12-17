@@ -27,14 +27,14 @@
     const width = pic.naturalWidth * scale, height = pic.naturalHeight * scale;
     return { width, height, dx:Math.max(0,(width-w)/2), dy:Math.max(0,(height-h)/2) };
   }
-  function write(line, y, size, min, face, heading = false) {
+  function write(line, y, size, min, face, heading = false, left = 72) {
     if (!line) return y;
     let px = size;
     ctx.font = font(px, face, heading);
-    const max = 936;
+    const max = canvas.width - left - 72;
     const measure = ctx.measureText(line).width;
     if (measure > max) { px = Math.max(min, Math.floor(px * max / measure)); ctx.font = font(px, face, heading); }
-    ctx.fillText(line, 72, y, max);
+    ctx.fillText(line, left, y, max);
     return y;
   }
   function draw() {
@@ -45,20 +45,47 @@
     ctx.drawImage(state.photo, -box.dx + state.x*box.dx, -box.dy + state.y*box.dy, box.width, box.height);
     const [region,title,note,address] = fields.map(el => el.value.trim());
     if (!(region || title || note || address)) return;
-    const gradient=ctx.createLinearGradient(0,h*.47,0,h);
+    const headline=get('title-font').value, body=get('body-font').value;
+    const below = (note ? 58 : 0) + (address ? 56 : 0), base = h-76-below;
+    const lines = [
+      { id:'region', text:region, y:base-(title ? 111 : 23), size:38, min:26, face:body },
+      { id:'title', text:title, y:base, size:96, min:54, face:headline },
+      { id:'note', text:note, y:base+64, size:40, min:28, face:body },
+      { id:'address', text:address, y:h-74, size:32, min:24, face:body }
+    ].filter(line => line.text);
+    const gap=Number(get('line-gap').value), shift=Number(get('text-y').value);
+    lines.forEach((line,i) => { line.y += shift - (lines.length-1-i)*gap; });
+    const first=lines[0];
+    const gradientTop=shift===0 && gap===0 ? h*.47 : Math.min(h*.47,Math.max(0,first.y-first.size-180));
+    const gradient=ctx.createLinearGradient(0,gradientTop,0,h);
     gradient.addColorStop(0,'rgba(0,0,0,0)');
     gradient.addColorStop(.65,'rgba(0,0,0,.39)');
     gradient.addColorStop(1,'rgba(0,0,0,.78)');
     ctx.fillStyle=gradient; ctx.fillRect(0,0,w,h);
     ctx.textBaseline='alphabetic';
-    const headline=get('title-font').value, body=get('body-font').value;
     ctx.fillStyle='#fff';
-    const below = (note ? 58 : 0) + (address ? 56 : 0), base = h-76-below;
-    write(region, base-(title ? 111 : 23), 38, 26, body);
-    write(title, base, 96, 54, headline, true);
-    if (get('divider').checked && (region || title) && (note || address)) ctx.fillRect(72,base+22,110,2);
-    write(note,base+64,40,28,body);
-    write(address,h-74,32,24,body);
+    for (const line of lines) {
+      const pin=line.id==='region' && get('location-pin').checked;
+      if (pin) drawPin(72,line.y-32);
+      write(line.text,line.y,line.size,line.min,line.face,line.id==='title',pin ? 109 : 72);
+    }
+    if (get('divider').checked && (region || title) && (note || address)) {
+      const top=lines.find(line=>line.id==='title') || lines.find(line=>line.id==='region');
+      // With no title, the template places the rule below the would-be title baseline.
+      ctx.fillRect(72,top.y+(title ? 22 : 45)+Math.min(gap,0)*.5,110,2);
+    }
+  }
+  function drawPin(x,y) {
+    ctx.save();
+    ctx.translate(x,y); ctx.strokeStyle='#fff'; ctx.lineWidth=2.6;
+    ctx.lineJoin='round'; ctx.beginPath(); ctx.moveTo(13,29);
+    ctx.bezierCurveTo(10,25,2,18,2,12);
+    ctx.bezierCurveTo(2,6,7,2,13,2);
+    ctx.bezierCurveTo(19,2,24,6,24,12);
+    ctx.bezierCurveTo(24,18,16,25,13,29);
+    ctx.closePath(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(13,12,3.3,0,Math.PI*2); ctx.stroke();
+    ctx.restore();
   }
   function ratio() {
     const square = document.querySelector('input[name=ratio]:checked').value === 'square';
@@ -108,7 +135,23 @@
     pick(event.dataTransfer.files[0]);
   });
   fields.forEach(el => el.addEventListener('input',renderSoon));
-  ['title-font','body-font','divider'].forEach(id => get(id).addEventListener('change',renderSoon));
+  ['title-font','body-font','divider','location-pin'].forEach(id => get(id).addEventListener('change',renderSoon));
+  const arrangement=['text-y','line-gap'];
+  function updateArrangement() {
+    for (const id of arrangement) {
+      const control=get(id), value=Number(control.value);
+      const direction=id==='text-y' ? (value<0 ? '위' : '아래') : (value<0 ? '좁게' : '넓게');
+      const label=value===0 ? '기본' : direction+' '+Math.abs(value)+' px';
+      get(id+'-value').value=label; control.setAttribute('aria-valuetext',label);
+    }
+    draw();
+  }
+  arrangement.forEach(id=>get(id).addEventListener('input',updateArrangement));
+  get('reset-arrange').addEventListener('click',()=>{
+    arrangement.forEach(id=>{get(id).value='0';});
+    get('location-pin').checked=false;
+    updateArrangement();
+  });
   document.querySelectorAll('input[name=ratio]').forEach(el => el.addEventListener('change',ratio));
   get('zoom').addEventListener('input', event => {
     state.zoom=Number(event.target.value)/100; get('zoom-value').value=event.target.value+'%'; draw();
