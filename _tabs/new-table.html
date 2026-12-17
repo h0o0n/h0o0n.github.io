@@ -60,7 +60,12 @@ layout: blog
   <section id="nt-town" class="nt-town" aria-labelledby="nt-town-title" hidden>
     <header class="nt-town-head">
       <div><p class="nt-town-kicker">✦ &nbsp; FOOD TRAIL / 마을 지도</p><h2 id="nt-town-title">맛집 골목</h2></div>
-      <span id="nt-town-score" class="nt-town-score"></span>
+      <div class="nt-passport-tools">
+        <span id="nt-town-score" class="nt-town-score"></span>
+        <button type="button" class="nt-passport-open" id="nt-passport-open" aria-haspopup="dialog" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2"/><circle cx="12" cy="10" r="3.2"/><path d="M8.8 10h6.4M12 6.8v6.4M9 16.8h6"/></svg><span>맛집 여권</span>
+        </button>
+      </div>
     </header>
     <div id="nt-town-cities" class="nt-town-cities" role="group" aria-label="도시 선택"></div>
     <div id="nt-village" class="nt-village" hidden>
@@ -95,6 +100,16 @@ layout: blog
     </div>
     <button type="button" id="nt-town-more" class="nt-town-more" hidden>골목 더 보기 ↓</button>
   </section>
+  <dialog id="nt-passport" class="nt-passport" aria-labelledby="nt-passport-title">
+    <header class="nt-passport-cover">
+      <div><p class="nt-passport-smallcap">FOOD TRAIL · TRAVEL LOG</p><h2 id="nt-passport-title">맛집 여권</h2></div>
+      <button type="button" id="nt-passport-close" aria-label="맛집 여권 닫기">×</button>
+    </header>
+    <div class="nt-passport-pages">
+      <p id="nt-passport-count" class="nt-passport-count"></p>
+      <div id="nt-passport-cities"></div>
+    </div>
+  </dialog>
   <dialog id="nt-town-dialog" class="nt-town-dialog" aria-labelledby="nt-town-review-title">
     <div id="nt-town-review"></div>
   </dialog>
@@ -160,4 +175,6 @@ layout: blog
 <script defer src="{{ '/assets/new-table/title-screen.js' | relative_url }}?v=1"></script>
 <link rel="stylesheet" href="{{ '/assets/new-table/dusk.css' | relative_url }}?v=1">
 <link rel="stylesheet" href="{{ '/assets/new-table/game-lettering.css' | relative_url }}?v=1">
-<script defer src="{{ '/assets/new-table/new-table.js' | relative_url }}?v=dusk-1"></script>
+<link rel="stylesheet" href="{{ '/assets/new-table/passport.css' | relative_url }}?v=1">
+<script defer src="{{ '/assets/new-table/passport.js' | relative_url }}?v=1"></script>
+<script defer src="{{ '/assets/new-table/new-table.js' | relative_url }}?v=passport-1"></script>
