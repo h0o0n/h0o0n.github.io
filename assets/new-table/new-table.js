@@ -5,6 +5,7 @@
   const byId = id => document.getElementById(id);
   const search = byId("nt-search"), status = byId("nt-status"), list = byId("nt-list");
   const town = window.newTableVisitTown;
+  const passport = window.newTablePassport;
   const manual = byId("nt-manual-review"), manualFields = byId("nt-manual-fields");
   let manualEntry = false;
   const more = byId("nt-more"), regions = byId("nt-regions"), visitCount = byId("nt-visit-count");
@@ -209,6 +210,7 @@
       if (onReviews) {
         more.hidden = true;
         town.render(reviews, query, reviewState, place => editReview(place,place,document.activeElement));
+        passport?.setReviews(reviews, reviewState);
         status.textContent = "";
         status.hidden = true;
         return;
